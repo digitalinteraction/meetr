@@ -1,0 +1,107 @@
+@import "@openlab/alembic/labcoat.css";
+
+:root {
+  --primary-background: #d6785f;
+  --primary-color: #fff1ed;
+
+  --font-main: "Rubic Var", Rubic, system-ui, sans-serif;
+  --fillable: rgb(32, 142, 219);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fillable: rgb(148, 206, 247);
+  }
+}
+
+#app {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+#app > main {
+  flex: 1;
+  padding-block: 2em;
+}
+#app > header {
+  padding: 0.5em;
+  background: var(--primary-background);
+  font-size: 1.2em;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--primary-color);
+  text-shadow: 0px 2px 2px rgba(0, 0, 0, 0.25);
+}
+#app > footer {
+  text-align: center;
+  font-style: italic;
+  opacity: 0.8;
+  padding: 1em;
+}
+
+input {
+  color: currentColor;
+}
+
+button,
+a.button {
+  padding: var(--s-3) var(--s-1);
+  border-radius: 500px;
+  border: var(--s-5) solid var(--color);
+  background: var(--highlight);
+  color: var(--color);
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+}
+button:hover,
+a.button:hover {
+  text-decoration: underline;
+}
+
+.mainBrand {
+  color: currentColor;
+  font-weight: bold;
+  text-decoration-style: dashed;
+}
+
+toolbar-layout {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+toolbar-layout span {
+  font-weight: bold;
+}
+toolbar-layout button:not([class]) {
+  font-weight: bold;
+  text-decoration: underline;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  line-height: 0;
+}
+toolbar-layout hr {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+toolbar-layout .toolbar\:expand {
+  flex: 1;
+}
+
+/* .spacer {
+  flex: 1;
+} */
+
+:is(h1, h2, h3, h4) + * {
+  --flow: 0.2em;
+}
+
+.field-label {
+  font-weight: bold;
+  font-style: italic;
+}

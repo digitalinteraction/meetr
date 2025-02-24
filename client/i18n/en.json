@@ -1,0 +1,41 @@
+{
+  "general": {
+    "or": "Or"
+  },
+  "home": {
+    "title": "Hello World!"
+  },
+  "event_detail": {
+    "details_heading": "Event details",
+    "targets_heading": "Dance card",
+    "targets_text": "These are the people you've said you'd like to meet",
+    "attendees_heading": "Attendees",
+    "attendees_text": "Here is everyone attending the event, take a look through and pick some people you'd like to meet.",
+
+    "register_heading": "Sign up",
+    "register_text": "Create an account to register for this event and attend other events at NortHFutures",
+    "register_action": "Create an account",
+
+    "login_heading": "Sign in",
+    "login_text": "Sign in with your existing account to register for this event",
+
+    "attend_heading": "Attend event",
+    "attend_text": "Add this event to your schedule and let the organisers know you are attending."
+  },
+  "event_register": {
+    "title": "Register",
+    "text": "A short description about this app, the context it fits into, what data is collected and why. … Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "
+  },
+  "create_account": {
+    "title": "Create an account",
+    "text": "",
+    "name_label": "Full name",
+    "email_label": "Work email address",
+    "password_label": "Password",
+    "avatar_label": "Profile picture",
+    "submit_action": "Create account",
+    "role_label": "Job title",
+    "bio_label": "Short biography",
+    "reset_action": "Reset"
+  }
+}

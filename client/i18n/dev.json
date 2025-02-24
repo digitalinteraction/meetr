@@ -1,0 +1,9 @@
+{
+  "home": {
+    "title": "home.title",
+    "subtitle": "test"
+  },
+  "another": {
+    "thing": { "key": "value" }
+  }
+}

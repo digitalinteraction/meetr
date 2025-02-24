@@ -1,0 +1,51 @@
+import process from "node:process";
+
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
+import { outputConfig } from "./config.js";
+import { runServer } from "./server.js";
+import { runMigrations } from "./database.js";
+import { useTokens } from "./lib/mod.js";
+
+const cli = yargs(hideBin(process.argv))
+  .demandCommand(1, "A command is required")
+  .recommendCommands()
+  .help();
+
+cli.command(
+  "config",
+  "Output config and usage",
+  (yargs) => yargs,
+  () => outputConfig(),
+);
+
+cli.command(
+  "serve",
+  "Run the HTTP server",
+  (yargs) => yargs.option("port", { type: "number", default: 3000 }),
+  () => runServer(),
+);
+
+cli.command(
+  "migrate <direction>",
+  "Run database migrations",
+  (yargs) =>
+    yargs.positional("direction", {
+      type: "string",
+      choices: ["up", "down"],
+      demandOption: true,
+    }),
+  (args) => runMigrations(args.direction),
+);
+
+cli.command(
+  "token <user_id>",
+  "Generate a token for development",
+  (yargs) =>
+    yargs.positional("user_id", { type: "number", demandOption: true }),
+  async (args) => {
+    console.log(await useTokens().sign("admin", { userId: args.user_id }));
+  },
+);
+
+cli.parse();

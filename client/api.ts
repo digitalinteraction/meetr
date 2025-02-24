@@ -1,0 +1,157 @@
+import { appConfig } from "./config.js";
+
+export interface ApiInfo {
+  message: "ok";
+  meta: {
+    name: string;
+    version: string;
+  };
+}
+
+export type ApiMetadata = Record<string, any>;
+
+export interface ApiStringQuestion {
+  type: "string";
+  id: string;
+  label: string;
+  hint?: string;
+}
+
+export interface ApiLabelQuestion {
+  type: "label";
+  taxonomy_id: number;
+  multiple: boolean;
+  id: string;
+  label: string;
+  hint?: string;
+}
+
+export type ApiQuestion = ApiStringQuestion | ApiLabelQuestion;
+
+export interface ApiEvent {
+  id: number;
+  created: Date;
+  slug: string;
+  hero_url: string;
+  name: string;
+  location: string;
+  organiser: string;
+  content: string;
+  questions: ApiQuestion[];
+
+  metadata: ApiMetadata;
+}
+
+export interface ApiAttendance {
+  id: number;
+  created: Date;
+  user_id: number;
+  event_id: number;
+  answers: Record<string, any>;
+}
+
+export interface ApiConnection {
+  id: number;
+  created: Date;
+  user_id: number;
+  target_id: number;
+  kind: "interested" | "met";
+  metadata: ApiMetadata;
+}
+
+export interface ApiEventDetails {
+  event: ApiEvent;
+  attendees: ApiAttendance[];
+  connections: ApiConnection[];
+}
+
+export interface ApiUser {
+  id: number;
+  created: Date;
+  email: string;
+  avatar_url: string | null;
+  name: string; // full_name ???
+  role: string; // job_title | subtitle ???
+  bio: string;
+}
+
+export interface ApiProfile {
+  user: ApiUser;
+  events: ApiEvent[];
+  connections: ApiConnection[];
+  matchToken: string;
+}
+
+export interface ApiClientInit {
+  bearerToken?: string;
+  credentials?: RequestCredentials;
+}
+
+export class ApiClient {
+  url: URL;
+  bearerToken?: string;
+  credentials?: RequestCredentials;
+
+  constructor(url: string | URL, init: ApiClientInit = {}) {
+    this.url = new URL(url);
+    this.bearerToken = init.bearerToken;
+    this.credentials = init.credentials;
+  }
+
+  endpoint(url: string | URL): URL {
+    if (typeof url === "string" && url.startsWith("/")) {
+      throw new TypeError("ApiClient endpoints must not start with '/'");
+    }
+    return new URL(url, this.url);
+  }
+
+  fetch(input: string | URL, init: RequestInit = {}) {
+    if (this.credentials) {
+      init.credentials = this.credentials;
+    }
+    const request = new Request(this.endpoint(input), init);
+    if (this.bearerToken) {
+      request.headers.set("Authorization", `Bearer ${this.bearerToken}`);
+    }
+    return fetch(request);
+  }
+
+  jsonBody(input: any) {
+    return {
+      body: JSON.stringify(input),
+      headers: { "Content-Type": "application/json" },
+    } as const;
+  }
+
+  async getInfo(): Promise<ApiInfo | null> {
+    const res = await this.fetch(".");
+    return res.ok ? res.json() : null;
+  }
+
+  async getContent(slug: string): Promise<string | null> {
+    const res = await this.fetch(`content/${slug}`);
+    return res.ok ? res.text() : null;
+  }
+
+  async getEvent(slugOrId: string | number): Promise<ApiEventDetails | null> {
+    const res = await this.fetch(`events/${slugOrId}`);
+    return res.ok ? res.json() : null;
+  }
+
+  async getSelf(): Promise<ApiProfile | null> {
+    const res = await this.fetch("users/me");
+    return res.ok ? res.json() : null;
+  }
+
+  async register(data: FormData): Promise<ApiUser | null> {
+    const res = await this.fetch("users/register", {
+      method: "POST",
+      body: data,
+    });
+    return res.ok ? res.json() : null;
+  }
+}
+
+export const apiClient = new ApiClient(appConfig.SERVER_URL, {
+  credentials: "include",
+});

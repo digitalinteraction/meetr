@@ -1,0 +1,102 @@
+import { getConfiguration } from "gruber";
+import pkg from "../package.json" with { type: "json" };
+
+const config = getConfiguration();
+
+const AppConfig = config.object({
+  env: config.string({
+    variable: "NODE_ENV",
+    fallback: "development",
+  }),
+  meta: config.object({
+    name: config.string({ variable: "APP_NAME", fallback: pkg.name }),
+    version: config.string({ variable: "APP_VERSION", fallback: pkg.version }),
+  }),
+  server: config.object({
+    port: config.number({
+      variable: "APP_PORT",
+      fallback: 3000,
+      flag: "--port",
+    }),
+    host: config.string({
+      variable: "APP_HOST",
+      fallback: "127.0.0.1",
+      flag: "--host",
+    }),
+    url: config.url({
+      variable: "SELF_URL",
+      fallback: "http://localhost:3000",
+    }),
+  }),
+  client: config.object({
+    url: config.url({
+      variable: "SELF_URL",
+      fallback: "http://localhost:8080",
+    }),
+  }),
+  postgres: config.object({
+    url: config.url({
+      variable: "DATABASE_URL",
+      fallback: "postgres://user:secret@127.0.0.1:5432/user",
+    }),
+  }),
+  redis: config.object({
+    url: config.url({
+      variable: "REDIS_URL",
+      fallback: "redis://127.0.0.1:6379",
+    }),
+    prefix: config.string({ variable: "REDIS_PREFIX", fallback: "" }),
+  }),
+  jwt: config.object({
+    secret: config.string({
+      variable: "JWT_SECRET",
+      fallback: "not_secret",
+    }),
+    issuer: config.string({
+      variable: "JWT_ISSUER",
+      fallback: "vox",
+    }),
+    audience: config.string({
+      variable: "JWT_AUDIENCE",
+      fallback: "vox",
+    }),
+  }),
+  auth: config.object({
+    cookieName: config.string({
+      variable: "AUTH_COOKIE",
+      fallback: "vox_session",
+    }),
+  }),
+  content: config.object({
+    directory: config.url({
+      variable: "CONTENT_DIRECTORY",
+      fallback: new URL("./content/", import.meta.url),
+    }),
+  }),
+  s3: config.object({
+    endpoint: config.string({
+      variable: "S3_ENDPOINT",
+      fallback: "ams3.digitaloceanspaces.com",
+    }),
+    accessKey: config.string({ variable: "S3_ACCESS_KEY", fallback: "" }),
+    secretKey: config.string({ variable: "S3_SECRET_KEY", fallback: "" }),
+    bucketName: config.string({ variable: "S3_BUCKET_NAME", fallback: "" }),
+    cdnUrl: config.string({ variable: "S3_CDN_URL", fallback: "" }),
+  }),
+});
+
+export async function loadConfig(path: string | URL) {
+  const value = await config.load(path, AppConfig);
+
+  // TODO: extra checks
+
+  return value;
+}
+
+export function outputConfig() {
+  console.info(config.getUsage(AppConfig, appConfig));
+}
+
+export const appConfig = await loadConfig(
+  new URL("./app-config.json", import.meta.url),
+);

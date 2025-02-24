@@ -1,0 +1,562 @@
+import "gruber/polyfill.js";
+
+import fs from "node:fs/promises";
+import http from "node:http";
+import stream from "node:stream";
+import webStream from "node:stream/web";
+
+import bcrypt from "bcrypt";
+import cors from "cors";
+import express from "express";
+import sharp from "sharp";
+import {
+  assertRequestBody,
+  defineRoute,
+  getRequestBody,
+  HTTPError,
+  Structure,
+} from "gruber";
+import { ExpressRouter } from "gruber/express-router.js";
+import { marked } from "marked";
+import morgan from "morgan";
+import stoppable from "stoppable";
+
+import { Sql } from "postgres";
+import { appConfig } from "./config.js";
+import { sql } from "./database.js";
+import {
+  sanitiseEmailAddress,
+  terminator,
+  useAuthz,
+  useS3,
+  useStore,
+  useTokens,
+} from "./lib/mod.js";
+import {
+  AttendanceRecord,
+  ConnectionRecord,
+  EventRecord,
+  LabelRecord,
+  TaxonomyRecord,
+  UserRecord,
+  UserRecordWithPassword,
+} from "./types.ts";
+
+const indexRoute = defineRoute({
+  method: "GET",
+  pathname: "/api/",
+  handler() {
+    return Response.json({
+      message: "ok",
+      meta: appConfig.meta,
+    });
+  },
+});
+
+const healthzRoute = defineRoute({
+  method: "GET",
+  pathname: "/api/healthz",
+  handler: () => terminator.getResponse(),
+});
+
+async function renderMarkdown(input: string) {
+  return await marked(input);
+}
+
+const contentRoute = defineRoute({
+  method: "GET",
+  pathname: "/content/:slug",
+  async handler({ params }) {
+    try {
+      const file = await fs.readFile(
+        new URL(`./${params.slug}.md`, appConfig.content.directory),
+        "utf8",
+      );
+      return new Response(await renderMarkdown(file), {
+        headers: { "Content-Type": "text/html" },
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        console.log(error);
+      }
+      throw HTTPError.notFound();
+    }
+  },
+});
+
+async function getUser(sql: Sql, userId: number) {
+  const [user = null] = await sql<UserRecord[]>`
+    SELECT id, created, email, avatar_url, name, role, bio
+    FROM users
+    WHERE id = ${userId}
+  `;
+  return user;
+}
+
+async function getEventAttendees(sql: Sql, eventId: number) {
+  return sql<AttendanceRecord[]>`
+    SELECT id, created, user_id, event_id, answers
+    FROM attendance
+    WHERE event_id = ${eventId}
+  `;
+}
+
+// async function getEvent(sql: Sql, id: number | string) {
+//   const numericId = typeof id === "string" ? parseInt(id) : id;
+//   const [event = null] = await sql<EventRecord[]>`
+//     SELECT id, created, slug, hero_url, name, location, organiser, content, questions, metadata
+//     FROM events
+//     WHERE id = ${numericId}
+//   `;
+//   return event;
+// }
+
+async function getEventBySlug(sql: Sql, slug: string) {
+  const [event = null] = await sql<EventRecord[]>`
+    SELECT id, created, slug, hero_url, name, location, organiser, content, questions, metadata
+    FROM events
+    WHERE slug = ${slug}
+  `;
+  return event;
+}
+
+const eventDetailRoute = defineRoute({
+  method: "GET",
+  pathname: "/events/:slug",
+  async handler({ params, request }) {
+    // Get the event
+    const event = await getEventBySlug(sql, params.slug);
+    if (!event) throw HTTPError.notFound();
+    event.content = await renderMarkdown(event.content);
+
+    // Get event attendees
+    const attendees = await getEventAttendees(sql, event.id);
+
+    let connections: ConnectionRecord[] = [];
+
+    // Try get the user
+    const authz = await useAuthz()
+      .assertUser(request, { scope: "user:events" })
+      .catch(() => null);
+
+    // Get connections if there is a user
+    if (authz) {
+      // TODO: ???
+      connections = await sql<ConnectionRecord[]>`
+        SELECT id, created, user_id, target_id, kind, metadata
+        FROM connections
+        WHERE user_id = ${authz.userId}
+      `;
+    }
+
+    return Response.json({ event, attendees, connections });
+  },
+});
+
+async function getUserEvents(sql: Sql, userId: number) {
+  return sql<EventRecord[]>`
+    SELECT events.id, events.created, events.slug, events.hero_url, events.name, events.location, events.organiser, events.content, events.questions, events.metadata
+    FROM events
+    INNER JOIN attendance ON attendance.event_id = events.id
+    WHERE attendance.user_id = ${userId}
+  `;
+}
+
+async function getUserConnections(sql: Sql, userId: number) {
+  return sql<ConnectionRecord[]>`
+    SELECT id, created, user_id, target_id, kind, metadata
+    FROM connections
+    WHERE user_id = ${userId}
+  `;
+}
+
+const meRoute = defineRoute({
+  method: "GET",
+  pathname: "/users/me",
+  async handler({ request }) {
+    const authz = await useAuthz().assertUser(request, { scope: "user" });
+    const user = await getUser(sql, authz.userId);
+
+    if (!user) throw HTTPError.unauthorized();
+
+    return Response.json({
+      user,
+      events: await getUserEvents(sql, user.id),
+      connections: await getUserConnections(sql, user.id),
+      matchToken: await bcrypt.hash(`${user.id}`, 10),
+    });
+  },
+});
+
+async function clearAttendance(sql: Sql, eventId: number, userId: number) {
+  await sql`
+    DELETE FROM attendance
+    WHERE event_id = ${eventId}
+      AND user_id = ${userId}
+  `;
+}
+
+async function createAttendance(
+  sql: Sql,
+  eventId: number,
+  userId: number,
+  answers: any,
+) {
+  const insert = {
+    event_id: eventId,
+    user_id: userId,
+    answers: sql.json(answers),
+  };
+  const [record] = await sql<AttendanceRecord[]>`
+    INSERT INTO attendance ${sql(insert)}
+    RETURNING id, created, user_id, event_id, answers
+  `;
+  return record;
+}
+
+// function labelStructure(values: string) {
+//   return
+// }
+
+async function getTaxonomyAndLabels(sql: Sql, taxonomyId: string | number) {
+  const id = typeof taxonomyId === "string" ? parseInt(taxonomyId) : taxonomyId;
+
+  const [taxonomy = null] = await sql<TaxonomyRecord[]>`
+    SELECT id, created, name, icon
+    FROM taxonomies
+    WHERE id = ${id}
+  `;
+  if (!taxonomy) return null;
+  const labels = await sql<LabelRecord[]>`
+    SELECT id, created, name, icon, taxonomy_id
+    FROM labels
+    WHERE taxonomy_id = ${id}
+  `;
+  return Object.assign(taxonomy, { labels });
+}
+
+async function getEventQuestionStructure(sql: Sql, event: EventRecord) {
+  const options: Record<string, Structure<any>> = {};
+
+  for (const question of event.questions) {
+    if (question.type === "string") {
+      options[question.id] = Structure.string();
+    }
+    if (question.type === "label") {
+      const tax = await getTaxonomyAndLabels(sql, question.taxonomy_id);
+      if (!tax) continue;
+      options[question.id] = Structure.union(
+        tax.labels.map((l) => Structure.literal(l.id.toString())),
+      );
+    }
+  }
+  return Structure.object(options);
+}
+
+const attendRoute = defineRoute({
+  method: "POST",
+  pathname: "/events/:slug/attendance",
+  async handler({ request, params }) {
+    const authz = await useAuthz().assertUser(request, {
+      scope: "user:events",
+    });
+    const event = await getEventBySlug(sql, params.slug);
+    if (!event) throw HTTPError.notFound();
+
+    const answers = assertRequestBody(
+      await getEventQuestionStructure(sql, event),
+      await request.json(),
+    );
+
+    await clearAttendance(sql, event.id, authz.userId);
+    await createAttendance(sql, event.id, authz.userId, answers);
+
+    return new Response("ok");
+  },
+});
+
+const unattendRoute = defineRoute({
+  method: "DELETE",
+  pathname: "/events/:slug/attendance",
+  async handler({ request, params }) {
+    const authz = await useAuthz().assertUser(request, {
+      scope: "user:events",
+    });
+    const event = await getEventBySlug(sql, params.slug);
+    if (!event) throw HTTPError.notFound();
+
+    await clearAttendance(sql, event.id, authz.userId);
+
+    return new Response("ok");
+  },
+});
+
+const RegisterBody = Structure.object({
+  email: Structure.string(),
+  password: Structure.string(),
+  name: Structure.string(),
+  role: Structure.string(),
+  bio: Structure.string(),
+});
+
+function getFormStrings<T extends string>(data: FormData, strings: T[]) {
+  const record: Record<T, string | null> = {} as any;
+  for (const key of strings) {
+    record[key] =
+      typeof data.get(key) === "string" ? (data.get(key) as string) : null;
+  }
+  return record;
+}
+
+// function getExtension(filetype: string) {
+//   // image/png", "image/jpeg", "image/gif
+//   if (filetype === "image/png") return "png";
+//   if (filetype === "image/jpeg") return "jpg";
+//   if (filetype === "image/jpg") return "jpg";
+//   if (filetype === "image/gif") return "gif";
+//   if (filetype === "image/svg") return "svg";
+//   return "txt";
+// }
+
+const registerRoute = defineRoute({
+  method: "POST",
+  pathname: "/users/register",
+  async handler({ request }) {
+    const data = await request.formData();
+    const fields = getFormStrings(data, [
+      "email",
+      "password",
+      "name",
+      "role",
+      "bio",
+    ]);
+    const insert = assertRequestBody(RegisterBody, fields);
+    insert.email = sanitiseEmailAddress(insert.email);
+    insert.password = await bcrypt.hash(insert.password, 10); // TODO: pick number
+
+    const avatar = data.get("avatar");
+
+    const [record] = await sql<UserRecord[]>`
+      INSERT INTO users ${sql(insert)}
+      RETURNING id, created, email, avatar_url, name, role, bio
+    `;
+
+    if (avatar instanceof File) {
+      const resizer = sharp().resize(512).toFormat("webp");
+      const readable = stream.Readable.fromWeb(
+        avatar.stream() as webStream.ReadableStream,
+      ).pipe(resizer);
+
+      const s3 = useS3();
+      const filename = `avatars/${record.id}.webp`;
+      await s3.putObject(
+        appConfig.s3.bucketName,
+        filename,
+        readable,
+        undefined,
+        { "x-amz-acl": "public-read" },
+      );
+
+      record.avatar_url = new URL(filename, appConfig.s3.cdnUrl).toString();
+
+      await sql`
+        UPDATE users
+        SET avatar_url = ${record.avatar_url}
+        WHERE id = ${record.id}
+      `;
+    }
+
+    // TODO: send email verification ...
+
+    const token = await useTokens().sign("user", { userId: record.id });
+    const headers = new Headers();
+    headers.set("Set-Cookie", cookie(token));
+
+    return Response.json(record, { headers });
+  },
+});
+
+function cookie(token: string) {
+  return `${appConfig.auth.cookieName}=${token}; Max-Age=${30 * 24 * 60 * 60 * 1_000}; Path=/; HttpOnly`;
+}
+
+async function checkUser(sql: Sql, email: string, password: string) {
+  const [record = null] = await sql<UserRecordWithPassword[]>`
+    SELECT id, created, email, avatar_url, name, role, bio, password
+    FROM users
+    WHERE email = ${email}
+  `;
+  if (!record) return null;
+
+  if (!(await bcrypt.compare(password, record.password))) return null;
+
+  return record;
+}
+
+const LoginBody = Structure.object({
+  email: Structure.string(),
+  password: Structure.string(),
+});
+
+const loginRoute = defineRoute({
+  method: "POST",
+  pathname: "/users/login",
+  async handler({ request }) {
+    const body = assertRequestBody(LoginBody, await getRequestBody(request));
+    body.email = sanitiseEmailAddress(body.email);
+
+    const user = await checkUser(sql, body.email, body.password);
+    if (!user) throw HTTPError.unauthorized();
+
+    const token = await useTokens().sign("user", { userId: user.id });
+    const headers = new Headers();
+    headers.set("Set-Cookie", cookie(token));
+
+    return new Response("ok", { headers });
+  },
+});
+
+async function clearConnection(
+  sql: Sql,
+  userId: number,
+  targetId: number,
+  kind: string,
+) {
+  await sql`
+    DELETE FROM connections
+    WHERE user_id = ${userId} 
+      AND target_id = ${targetId}
+      AND kind = ${kind}
+  `;
+}
+
+async function createConnection(
+  sql: Sql,
+  userId: number,
+  targetId: number,
+  kind: string,
+) {
+  await clearConnection(sql, userId, targetId, kind);
+
+  const insert = {
+    user_id: userId,
+    target_id: targetId,
+    kind: kind,
+  };
+
+  const [record] = await sql<ConnectionRecord[]>`
+    INSERT INTO connections ${sql(insert)}
+    RETURNING id, created, user_id, target_id, kind, metadata
+  `;
+
+  return record;
+}
+
+const interestedRoute = defineRoute({
+  method: "POST",
+  pathname: "/users/:id/interested",
+  async handler({ request, params }) {
+    const authz = await useAuthz().assertUser(request, { scope: "user" });
+
+    const record = await createConnection(
+      sql,
+      authz.userId,
+      parseInt(params.id),
+      "interested",
+    );
+
+    return Response.json(record);
+  },
+});
+
+const uninterestedRoute = defineRoute({
+  method: "DELETE",
+  pathname: "/users/:id/interested",
+  async handler({ request, params }) {
+    const authz = await useAuthz().assertUser(request, { scope: "user" });
+
+    await clearConnection(sql, authz.userId, parseInt(params.id), "interested");
+
+    return Response.json("ok");
+  },
+});
+
+const MatchBody = Structure.object({
+  id: Structure.number(),
+  token: Structure.string(),
+});
+
+const matchRoute = defineRoute({
+  method: "POST",
+  pathname: "/match",
+  async handler({ request, params }) {
+    const authz = await useAuthz().assertUser(request, { scope: "user" });
+    console.log("authz", authz);
+
+    const target = assertRequestBody(MatchBody, await request.json());
+
+    console.log("target", target);
+
+    const valid = await bcrypt.compare(`${target.id}`, target.token);
+
+    if (!valid) throw HTTPError.unauthorized();
+
+    await sql`
+      INSERT INTO connections (user_id, target_id, kind)
+      VALUES 
+        (${authz.userId}, ${target.id}, 'met'),
+        (${target.id}, ${authz.userId}, 'met')
+    `;
+
+    return new Response("ok");
+  },
+});
+
+// TODO: forgotten password
+
+const routes = [
+  indexRoute,
+  healthzRoute,
+  contentRoute,
+  eventDetailRoute,
+  meRoute,
+  registerRoute,
+  attendRoute,
+  unattendRoute,
+  interestedRoute,
+  uninterestedRoute,
+  loginRoute,
+  matchRoute,
+];
+
+export interface ServerOptions {
+  port: string;
+  hostname: string;
+}
+
+export async function runServer() {
+  const { port, host } = appConfig.server;
+
+  const store = useStore();
+
+  const router = new ExpressRouter({ routes });
+  const app = express()
+    .use(morgan("tiny"))
+    .use(cors({ origin: [appConfig.client.url.origin], credentials: true }))
+    // .use(express.static("dist"))
+    .use(router.middleware())
+    .disable("x-powered-by");
+
+  const server = stoppable(http.createServer(app), terminator.options.timeout);
+
+  await new Promise<void>((resolve) => server.listen(port, host, resolve));
+  console.log("Listening on http://localhost:%d", port);
+
+  terminator.start(async () => {
+    await store.close();
+    await sql.end();
+    await new Promise<void>((resolve, reject) => {
+      server.stop((error) => (error ? reject(error) : resolve()));
+    });
+  });
+}
