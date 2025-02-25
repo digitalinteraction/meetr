@@ -5,7 +5,7 @@ import MainLayout from "../components/main-layout.vue";
 import { apiClient, ApiEventDetails } from "../api";
 import { useAuth, useI18n } from "../lib";
 
-const props = defineProps<{ event_id: string }>();
+const props = defineProps<{ event_slug: string }>();
 
 const details = ref<ApiEventDetails | null>();
 
@@ -13,7 +13,7 @@ const text = useI18n();
 const auth = useAuth();
 
 watchEffect(async () => {
-  details.value = await apiClient.getEvent(props.event_id);
+  details.value = await apiClient.getEvent(props.event_slug);
 });
 
 const isAttending = computed(() => {
@@ -24,7 +24,7 @@ const isAttending = computed(() => {
 });
 
 const registerRoute = computed(() => {
-  return { name: "register", params: { event_id: props.event_id } };
+  return { name: "register", params: { event_slug: props.event_slug } };
 });
 </script>
 
@@ -80,7 +80,8 @@ const registerRoute = computed(() => {
         </section>
       </template>
 
-      <Debug :value="details" />
+      <Debug :value="details" label="event" />
+      <Debug :value="auth.profile" label="profile" />
     </stack-layout>
   </MainLayout>
 </template>

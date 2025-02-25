@@ -1,4 +1,5 @@
 import { appConfig } from "./config.js";
+import { FormSubmission } from "./lib.ts";
 
 export interface ApiInfo {
   message: "ok";
@@ -169,6 +170,15 @@ export class ApiClient {
   async getTaxonomies(): Promise<ApiTaxonomy[] | null> {
     const res = await this.fetch("taxonomies");
     return res.ok ? res.json() : null;
+  }
+
+  async attend(slug: string, answers: FormSubmission): Promise<boolean> {
+    const res = await this.fetch(`events/${slug}/attendance`, {
+      method: "POST",
+      body: JSON.stringify(answers),
+      headers: { "Content-Type": "application/json" },
+    });
+    return res.ok;
   }
 }
 

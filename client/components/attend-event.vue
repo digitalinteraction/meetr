@@ -1,20 +1,24 @@
 <script lang="ts" setup>
-import { ApiEvent } from "../api.ts";
+import { apiClient, ApiEvent } from "../api.ts";
 import { FormSubmission, useI18n } from "../lib.ts";
-import Debug from "./debug.vue";
 import JsonForm from "./json-form.vue";
-defineProps<{ event: ApiEvent }>();
+
+const props = defineProps<{ event: ApiEvent }>();
+const emit = defineEmits<{
+  (e: "submit"): void;
+}>();
 
 const text = useI18n("attend_event");
 
-function onSubmit(answers: FormSubmission) {
-  // ...
+async function onSubmit(answers: FormSubmission) {
+  const success = await apiClient.attend(props.event.slug, answers);
+  if (!success) alert("Something went wrong");
+  else emit("submit");
 }
 </script>
 
 <template>
   <p>{{ text("text") }}</p>
-  <Debug :value="event" label="Event" />
   <JsonForm
     :questions="event.questions"
     @submit="onSubmit"

@@ -51,22 +51,7 @@ export function useAuth() {
   return auth;
 }
 
-export interface StringFormAnswer {
-  type: "string";
-  // id: string;
-  value: string;
-}
-
-export interface LabelFormAnswer {
-  type: "label";
-  // id: string;
-  taxonomy_id: number;
-  value: number[];
-}
-
-export type FormAnswer = StringFormAnswer | LabelFormAnswer;
-
-export type FormSubmission = Record<string, FormAnswer | undefined>;
+export type FormSubmission = Record<string, string | number[]>;
 
 const taxonomies = ref<ApiTaxonomy[] | null>(null);
 

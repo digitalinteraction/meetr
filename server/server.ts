@@ -245,8 +245,8 @@ async function getEventQuestionStructure(sql: Sql, event: EventRecord) {
     if (question.type === "label") {
       const tax = await getTaxonomyAndLabels(sql, question.taxonomy_id);
       if (!tax) continue;
-      options[question.id] = Structure.union(
-        tax.labels.map((l) => Structure.literal(l.id.toString())),
+      options[question.id] = Structure.array(
+        Structure.union(tax.labels.map((l) => Structure.literal(l.id))),
       );
     }
   }

@@ -15,7 +15,22 @@ const taxonomies = useTaxonomies();
 function onSubmit(e: Event) {
   const data = new FormData(e.target as HTMLFormElement);
 
-  console.log(data);
+  const answers: FormSubmission = {};
+
+  for (const question of props.questions) {
+    if (question.type === "string") {
+      answers[question.id] = data.get(question.id) as string;
+    }
+    if (question.type === "label") {
+      answers[question.id] = data
+        .getAll(question.id)
+        .map((v) => parseInt(v as string));
+    }
+  }
+
+  // TODO: check for errors
+
+  emit("submit", answers);
 }
 </script>
 
