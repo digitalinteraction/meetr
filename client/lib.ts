@@ -1,7 +1,7 @@
-import { ref } from "vue";
-import en from "./i18n/en.json" with { type: "json" };
+import { onMounted, ref } from "vue";
+import { apiClient, ApiProfile, ApiTaxonomy } from "./api.ts";
 import dev from "./i18n/dev.json" with { type: "json" };
-import { apiClient, ApiProfile, ApiUser } from "./api.ts";
+import en from "./i18n/en.json" with { type: "json" };
 
 function dotGet(target: any, key: string | string[]): any {
   if (!target) return undefined;
@@ -17,8 +17,9 @@ const languages = { en, dev };
 export type Locale = keyof typeof languages;
 export const locale = ref<Locale>("en");
 
-export function useI18n() {
-  return (key: string) => dotGet(languages[locale.value], key);
+export function useI18n(namespace?: string) {
+  const prefix = namespace ? `${namespace}.` : "";
+  return (key: string) => dotGet(languages[locale.value], prefix + key);
 }
 
 // const user = ref<ApiUser | null >(null);
@@ -33,6 +34,7 @@ export const auth = ref<ApiAuth>({
   profile: null,
 });
 
+// TODO: should this use onMounted ??
 export function fetchAuth() {
   auth.value.loaded = false;
   auth.value.loading = apiClient.getSelf().then((profile) => {
@@ -47,4 +49,32 @@ export function useAuth() {
     fetchAuth();
   }
   return auth;
+}
+
+export interface StringFormAnswer {
+  type: "string";
+  // id: string;
+  value: string;
+}
+
+export interface LabelFormAnswer {
+  type: "label";
+  // id: string;
+  taxonomy_id: number;
+  value: number[];
+}
+
+export type FormAnswer = StringFormAnswer | LabelFormAnswer;
+
+export type FormSubmission = Record<string, FormAnswer | undefined>;
+
+const taxonomies = ref<ApiTaxonomy[] | null>(null);
+
+export function useTaxonomies() {
+  onMounted(async () => {
+    if (taxonomies.value) return;
+    taxonomies.value = await apiClient.getTaxonomies();
+  });
+
+  return taxonomies;
 }

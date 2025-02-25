@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-defineProps<{ value: any }>();
+defineProps<{ value: any; label?: string }>();
 </script>
 
 <template>
   <details>
-    <summary>DEBUG</summary>
+    <summary>DEBUG{{ label ? `: ${label}` : "" }}</summary>
     <pre>{{ value }}</pre>
   </details>
 </template>

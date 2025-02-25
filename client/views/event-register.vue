@@ -35,7 +35,7 @@ function onUser() {
       </section>
 
       <CreateAccount v-if="!auth.profile" @user="onUser" />
-      <AttendEvent v-else :event_id="event_id" />
+      <AttendEvent v-else-if="details" :event="details.event" />
 
       <Debug :value="auth.profile" />
     </stack-layout>

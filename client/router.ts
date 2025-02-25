@@ -20,6 +20,7 @@ const routes: RouteRecordRaw[] = [
     name: "register",
     path: "/event/:event_id/register",
     component: EventRegister,
+    props: true,
   },
 ];
 

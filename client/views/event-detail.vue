@@ -69,7 +69,15 @@ const registerRoute = computed(() => {
       </template>
 
       <template v-else-if="auth.profile && !isAttending">
-        <h2>{{ text("event_detail.attend_heading") }}</h2>
+        <section class="flow">
+          <h2>{{ text("event_detail.attend_heading") }}</h2>
+          <p>{{ text("event_detail.attend_text") }}</p>
+          <p>
+            <RouterLink :to="registerRoute" class="button">
+              {{ text("event_detail.attend_action") }}
+            </RouterLink>
+          </p>
+        </section>
       </template>
 
       <Debug :value="details" />

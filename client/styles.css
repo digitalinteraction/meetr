@@ -101,6 +101,7 @@ toolbar-layout .toolbar\:expand {
   --flow: 0.2em;
 }
 
+.checkboxGroup-label,
 .field-label {
   font-weight: bold;
   font-style: italic;

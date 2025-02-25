@@ -1,6 +1,7 @@
 {
   "general": {
-    "or": "Or"
+    "or": "Or",
+    "not_selected": "Please select"
   },
   "home": {
     "title": "Hello World!"
@@ -20,7 +21,8 @@
     "login_text": "Sign in with your existing account to register for this event",
 
     "attend_heading": "Attend event",
-    "attend_text": "Add this event to your schedule and let the organisers know you are attending."
+    "attend_text": "Add this event to your schedule and let the organisers know you are attending.",
+    "attend_action": "Register for event"
   },
   "event_register": {
     "title": "Register",
@@ -37,5 +39,9 @@
     "role_label": "Job title",
     "bio_label": "Short biography",
     "reset_action": "Reset"
+  },
+  "attend_event": {
+    "text": "Fill out these questions to set up your profile for this event and help the organiser",
+    "submit_action": "Submit"
   }
 }

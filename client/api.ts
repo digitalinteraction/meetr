@@ -30,7 +30,7 @@ export type ApiQuestion = ApiStringQuestion | ApiLabelQuestion;
 
 export interface ApiEvent {
   id: number;
-  created: Date;
+  created: string;
   slug: string;
   hero_url: string;
   name: string;
@@ -44,7 +44,7 @@ export interface ApiEvent {
 
 export interface ApiAttendance {
   id: number;
-  created: Date;
+  created: string;
   user_id: number;
   event_id: number;
   answers: Record<string, any>;
@@ -52,7 +52,7 @@ export interface ApiAttendance {
 
 export interface ApiConnection {
   id: number;
-  created: Date;
+  created: string;
   user_id: number;
   target_id: number;
   kind: "interested" | "met";
@@ -67,7 +67,7 @@ export interface ApiEventDetails {
 
 export interface ApiUser {
   id: number;
-  created: Date;
+  created: string;
   email: string;
   avatar_url: string | null;
   name: string; // full_name ???
@@ -80,6 +80,21 @@ export interface ApiProfile {
   events: ApiEvent[];
   connections: ApiConnection[];
   matchToken: string;
+}
+
+export interface ApiLabel {
+  id: number;
+  created: string;
+  name: string;
+  icon: string | null;
+}
+
+export interface ApiTaxonomy {
+  id: number;
+  created: string;
+  name: string;
+  icon: string | null;
+  labels: ApiLabel[];
 }
 
 export interface ApiClientInit {
@@ -148,6 +163,11 @@ export class ApiClient {
       method: "POST",
       body: data,
     });
+    return res.ok ? res.json() : null;
+  }
+
+  async getTaxonomies(): Promise<ApiTaxonomy[] | null> {
+    const res = await this.fetch("taxonomies");
     return res.ok ? res.json() : null;
   }
 }

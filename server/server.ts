@@ -512,6 +512,32 @@ const matchRoute = defineRoute({
   },
 });
 
+const taxonomiesRoute = defineRoute({
+  method: "GET",
+  pathname: "/taxonomies",
+  async handler() {
+    const taxonomies = await sql<TaxonomyRecord[]>`
+      SELECT id, created, name, icon
+      FROM taxonomies
+    `;
+    const labels = await sql<LabelRecord[]>`
+      SELECT id, created, name, icon, taxonomy_id
+      FROM labels
+    `;
+
+    const results: any[] = [];
+
+    for (const taxonomy of taxonomies) {
+      results.push({
+        ...taxonomy,
+        labels: labels.filter((l) => l.taxonomy_id === taxonomy.id),
+      });
+    }
+
+    return Response.json(results);
+  },
+});
+
 // TODO: forgotten password
 
 const routes = [
@@ -527,6 +553,7 @@ const routes = [
   uninterestedRoute,
   loginRoute,
   matchRoute,
+  taxonomiesRoute,
 ];
 
 export interface ServerOptions {
