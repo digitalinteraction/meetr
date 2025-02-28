@@ -4,6 +4,8 @@
 
 ## dev notes
 
+**event questions**
+
 ```json
 [
   {
@@ -26,4 +28,12 @@
     "label": "Themes"
   }
 ]
+```
+
+**event metadata**
+
+```json
+{
+  "profile_fields": ["category"]
+}
 ```

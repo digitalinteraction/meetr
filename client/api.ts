@@ -43,12 +43,21 @@ export interface ApiEvent {
   metadata: ApiMetadata;
 }
 
-export interface ApiAttendance {
-  id: number;
-  created: string;
+// export interface ApiAttendance {
+//   id: number;
+//   created: string;
+//   user_id: number;
+//   event_id: number;
+//   answers: Record<string, any>;
+// }
+
+export interface ApiEventAttendee {
   user_id: number;
-  event_id: number;
-  answers: Record<string, any>;
+  avatar_url: string | null;
+  name: string;
+  role: string;
+  bio: string;
+  answers: Record<string, unknown>;
 }
 
 export interface ApiConnection {
@@ -62,7 +71,7 @@ export interface ApiConnection {
 
 export interface ApiEventDetails {
   event: ApiEvent;
-  attendees: ApiAttendance[];
+  attendees: ApiEventAttendee[];
   connections: ApiConnection[];
 }
 

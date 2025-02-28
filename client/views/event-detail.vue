@@ -2,8 +2,9 @@
 import { computed, ref, watchEffect } from "vue";
 import Debug from "../components/debug.vue";
 import MainLayout from "../components/main-layout.vue";
-import { apiClient, ApiEventDetails } from "../api";
+import { apiClient, ApiEventAttendee, ApiEventDetails } from "../api";
 import { useAuth, useI18n } from "../lib";
+import ProfileRow from "../components/profile-row.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -26,6 +27,40 @@ const isAttending = computed(() => {
 const registerRoute = computed(() => {
   return { name: "register", params: { event_slug: props.event_slug } };
 });
+
+const people = computed(() => {
+  const interested: ApiEventAttendee[] = [];
+  const uninterested: ApiEventAttendee[] = [];
+
+  if (!details.value) return { interested, uninterested };
+
+  const interest = new Set(
+    details.value.connections
+      .filter((c) => c.kind === "interested")
+      .map((c) => c.user_id),
+  );
+  const met = new Set(
+    details.value.connections
+      .filter((c) => c.kind === "met")
+      .map((c) => c.user_id),
+  );
+
+  for (const attendee of details.value.attendees) {
+    if (attendee.user_id === auth.value?.profile?.user.id) continue;
+    if (interest.has(attendee.user_id) && !met.has(attendee.user_id)) {
+      interested.push(attendee);
+    }
+    if (!interest.has(attendee.user_id) && !met.has(attendee.user_id)) {
+      uninterested.push(attendee);
+    }
+  }
+
+  return { interested, uninterested };
+});
+
+function profileRoute(attendee: ApiEventAttendee) {
+  return { name: "profile", params: { user_id: attendee.user_id } };
+}
 </script>
 
 <template>
@@ -36,9 +71,11 @@ const registerRoute = computed(() => {
         <div class="flow" v-html="details.event.content"></div>
       </section>
 
-      <!-- Show log-in form & register form -->
+      <!-- Not authenticated -->
       <template v-if="!auth.profile">
-        <!-- ... -->
+        <!--
+          Register form
+        -->
         <section class="flow">
           <h2>{{ text("event_detail.register_heading") }}</h2>
           <p>{{ text("event_detail.register_text") }}</p>
@@ -48,6 +85,10 @@ const registerRoute = computed(() => {
             </RouterLink>
           </p>
         </section>
+
+        <!--
+          Log in form
+        -->
         <section class="flow">
           <h2>{{ text("event_detail.login_heading") }}</h2>
           <p>{{ text("event_detail.login_text") }}</p>
@@ -58,13 +99,31 @@ const registerRoute = computed(() => {
         <section class="flow">
           <h2>{{ text("event_detail.targets_heading") }}</h2>
           <p>{{ text("event_detail.targets_text") }}</p>
-          <!-- TODO: the list here -->
+
+          <blockquote>{{ text("event_detail.no_targets") }}</blockquote>
+
+          <stack-layout>
+            <ProfileRow
+              v-for="person in people.interested"
+              :profile="person"
+              :event="details.event"
+              :to="profileRoute(person)"
+            />
+          </stack-layout>
         </section>
 
         <section class="flow">
           <h2>{{ text("event_detail.attendees_heading") }}</h2>
           <p>{{ text("event_detail.attendees_text") }}</p>
-          <!-- TODO: the list here -->
+
+          <stack-layout>
+            <ProfileRow
+              v-for="person in people.uninterested"
+              :profile="person"
+              :event="details.event"
+              :to="profileRoute(person)"
+            />
+          </stack-layout>
         </section>
       </template>
 

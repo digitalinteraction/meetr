@@ -9,6 +9,7 @@ import {
 import AppHome from "./views/app-home.vue";
 import EventDetail from "./views/event-detail.vue";
 import EventRegister from "./views/event-register.vue";
+import EventProfile from "./views/event-profile.vue";
 
 const routes: RouteRecordRaw[] = [
   {
@@ -26,6 +27,12 @@ const routes: RouteRecordRaw[] = [
     ...registerRoute(),
     path: "/event/:event_slug/register",
     component: EventRegister,
+    props: true,
+  },
+  {
+    name: "profile",
+    path: "/event/:event_slug/profile/:user_id",
+    component: EventProfile,
     props: true,
   },
 ];

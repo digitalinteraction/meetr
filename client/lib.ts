@@ -63,3 +63,5 @@ export function useTaxonomies() {
 
   return taxonomies;
 }
+
+export const FALLBACK_AVATAR = "#";

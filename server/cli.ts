@@ -6,6 +6,7 @@ import { outputConfig } from "./config.js";
 import { runServer } from "./server.js";
 import { runMigrations } from "./database.js";
 import { useTokens } from "./lib/mod.js";
+import { echoCommand } from "./hack.ts";
 
 const cli = yargs(hideBin(process.argv))
   .demandCommand(1, "A command is required")
@@ -46,6 +47,13 @@ cli.command(
   async (args) => {
     console.log(await useTokens().sign("admin", { userId: args.user_id }));
   },
+);
+
+cli.command(
+  "hack echo",
+  "Run experimental echo server",
+  (yargs) => yargs,
+  (args) => echoCommand(),
 );
 
 cli.parse();

@@ -35,6 +35,7 @@ import {
 import {
   AttendanceRecord,
   ConnectionRecord,
+  EventAttendee,
   EventRecord,
   LabelRecord,
   TaxonomyRecord,
@@ -94,9 +95,10 @@ async function getUser(sql: Sql, userId: number) {
 }
 
 async function getEventAttendees(sql: Sql, eventId: number) {
-  return sql<AttendanceRecord[]>`
-    SELECT id, created, user_id, event_id, answers
+  return sql<EventAttendee[]>`
+    SELECT users.id as user_id, users.name as name, users.role as role, users.avatar_url as avatar_url, users.bio as bio, attendance.answers as answers
     FROM attendance
+    INNER JOIN users on attendance.user_id = users.id
     WHERE event_id = ${eventId}
   `;
 }

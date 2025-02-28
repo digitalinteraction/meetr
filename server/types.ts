@@ -84,3 +84,12 @@ export interface ConnectionRecord {
   kind: "interested" | "met";
   metadata: DatabaseMetadata;
 }
+
+export interface EventAttendee {
+  user_id: number;
+  avatar_url: string | null;
+  name: string;
+  role: string;
+  bio: string;
+  answers: Record<string, unknown>;
+}
