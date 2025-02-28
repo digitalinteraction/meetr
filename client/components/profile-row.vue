@@ -35,6 +35,7 @@ const altText = computed(() => `Headshot of ${props.profile.name}`);
 
 <style>
 .profileRow {
+  text-decoration: none;
 }
 .profileRow-avatar {
   border-radius: 50%;
@@ -44,6 +45,13 @@ const altText = computed(() => `Headshot of ${props.profile.name}`);
   font-weight: bold;
   color: var(--color);
   line-height: 1;
+}
+.profileRow:hover .profileRow-name {
+  text-decoration: underline;
+}
+.profileRow:hover .profileRow-avatar {
+  outline: var(--border-thin) solid var(--color);
+  outline-offset: calc(var(--border-thin) * -1);
 }
 .profileRow-role {
   color: var(--color);

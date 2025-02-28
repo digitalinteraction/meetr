@@ -106,3 +106,14 @@ toolbar-layout .toolbar\:expand {
   font-weight: bold;
   font-style: italic;
 }
+
+dl:not([class]) dt {
+  font-weight: 600;
+  font-size: 1.2em;
+}
+dl:not([class]) dd {
+  margin-block-start: var(--s-3);
+}
+dl:not([class]) > dd + dt {
+  margin-top: var(--s1);
+}
