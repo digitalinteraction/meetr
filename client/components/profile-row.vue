@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { ApiEvent, ApiEventAttendee } from "../api.ts";
 import { FALLBACK_AVATAR } from "../lib.ts";
-import Icon from "./icon.vue";
+import SimpleIcon from "./simple-icon.vue";
 import { RouteLocationRaw } from "vue-router";
 
 const props = defineProps<{
@@ -28,7 +28,7 @@ const altText = computed(() => `Headshot of ${props.profile.name}`);
         <span class="profileRow-name">{{ profile.name }}</span>
         <span class="profileRow-role">{{ profile.role }}</span>
       </stack-layout>
-      <Icon name="right" label="" />
+      <SimpleIcon name="right" label="" />
     </cluster-layout>
   </RouterLink>
 </template>

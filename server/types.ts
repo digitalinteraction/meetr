@@ -81,7 +81,7 @@ export interface ConnectionRecord {
   created: Date;
   user_id: number;
   target_id: number;
-  kind: "interested" | "met";
+  kind: "interest" | "met";
   metadata: DatabaseMetadata;
 }
 

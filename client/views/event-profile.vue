@@ -2,7 +2,15 @@
 import { computed, ref, watchEffect } from "vue";
 import MainLayout from "../components/main-layout.vue";
 import { apiClient, ApiEventDetails } from "../api.ts";
-import { FALLBACK_AVATAR, useAuth, useI18n, useTaxonomies } from "../lib.ts";
+import {
+  FALLBACK_AVATAR,
+  fetchAuth,
+  useAuth,
+  useI18n,
+  useTaxonomies,
+} from "../lib.ts";
+import Icon from "../components/icon.vue";
+import SvgIcon from "../components/svg-icon.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
 
@@ -18,8 +26,12 @@ const profile = computed(() => {
 const altText = computed(() => `Profile picture for ${profile.value?.name}`);
 
 watchEffect(async () => {
-  details.value = await apiClient.getEvent(props.event_slug);
+  await fetchDetails();
 });
+
+async function fetchDetails() {
+  details.value = await apiClient.getEvent(props.event_slug);
+}
 
 const questions = computed(() => {
   if (!details.value) return [];
@@ -45,27 +57,47 @@ const connection = computed(() => {
   if (!auth.value.profile || !details.value || !profile.value) return null;
 
   for (const attendee of details.value.connections) {
-    if (attendee.user_id !== profile.value.user_id) continue;
+    if (attendee.user_id === profile.value.user_id) continue;
     if (attendee.kind === "met") return "met";
-    if (attendee.kind === "interested") return "interested";
+    if (attendee.kind === "interest") return "interest";
   }
-  return "uninterested";
+  return "none";
 });
 
 const text = useI18n();
 
-function onAdd() {
-  console.log("add");
+async function onAdd() {
+  await setInterest(true);
 }
 
-function onRemove() {
-  console.log("remove");
+async function onRemove() {
+  await setInterest(false);
 }
+
+async function setInterest(interest: boolean) {
+  if (!profile.value) return;
+  await apiClient.setInterest(profile.value.user_id, interest);
+  fetchAuth();
+  await fetchDetails();
+}
+
+const eventRoute = computed(() => ({
+  name: "event",
+  params: { event_slug: props.event_slug },
+}));
 </script>
 
 <template>
   <MainLayout v-if="auth.profile && profile">
     <stack-layout>
+      <p>
+        <RouterLink :to="eventRoute">
+          <icon-layout space="s-3">
+            <SvgIcon name="left" />
+            <span>{{ text("event_profile.back") }}</span>
+          </icon-layout>
+        </RouterLink>
+      </p>
       <center-layout max="360px">
         <frame-layout ratio="1:1">
           <img
@@ -105,10 +137,10 @@ function onRemove() {
 
       <section class="flow">
         <stack-layout>
-          <button v-if="connection === 'uninterested'" @click="onAdd">
+          <button v-if="connection === 'none'" @click="onAdd">
             {{ text("event_profile.add_action") }}
           </button>
-          <button v-if="connection === 'interested'" @click="onRemove">
+          <button v-if="connection === 'interest'" @click="onRemove">
             {{ text("event_profile.remove_action") }}
           </button>
         </stack-layout>

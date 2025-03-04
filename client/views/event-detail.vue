@@ -36,21 +36,16 @@ const people = computed(() => {
 
   const interest = new Set(
     details.value.connections
-      .filter((c) => c.kind === "interested")
-      .map((c) => c.user_id),
-  );
-  const met = new Set(
-    details.value.connections
-      .filter((c) => c.kind === "met")
-      .map((c) => c.user_id),
+      .filter((c) => c.kind === "interest")
+      .map((c) => c.target_id),
   );
 
   for (const attendee of details.value.attendees) {
     if (attendee.user_id === auth.value?.profile?.user.id) continue;
-    if (interest.has(attendee.user_id) && !met.has(attendee.user_id)) {
+
+    if (interest.has(attendee.user_id)) {
       interested.push(attendee);
-    }
-    if (!interest.has(attendee.user_id) && !met.has(attendee.user_id)) {
+    } else {
       uninterested.push(attendee);
     }
   }
@@ -100,7 +95,9 @@ function profileRoute(attendee: ApiEventAttendee) {
           <h2>{{ text("event_detail.targets_heading") }}</h2>
           <p>{{ text("event_detail.targets_text") }}</p>
 
-          <blockquote>{{ text("event_detail.no_targets") }}</blockquote>
+          <blockquote v-if="people.interested.length === 0">
+            {{ text("event_detail.no_targets") }}
+          </blockquote>
 
           <stack-layout>
             <ProfileRow

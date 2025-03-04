@@ -46,6 +46,7 @@
     "submit_action": "Submit"
   },
   "event_profile": {
+    "back": "Back to event",
     "add_action": "Add to my list",
     "remove_action": "Remove from my list"
   }

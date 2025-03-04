@@ -456,7 +456,7 @@ async function createConnection(
 
 const interestedRoute = defineRoute({
   method: "POST",
-  pathname: "/users/:id/interested",
+  pathname: "/users/:id/interest",
   async handler({ request, params }) {
     const authz = await useAuthz().assertUser(request, { scope: "user" });
 
@@ -464,7 +464,7 @@ const interestedRoute = defineRoute({
       sql,
       authz.userId,
       parseInt(params.id),
-      "interested",
+      "interest",
     );
 
     return Response.json(record);
@@ -473,11 +473,11 @@ const interestedRoute = defineRoute({
 
 const uninterestedRoute = defineRoute({
   method: "DELETE",
-  pathname: "/users/:id/interested",
+  pathname: "/users/:id/interest",
   async handler({ request, params }) {
     const authz = await useAuthz().assertUser(request, { scope: "user" });
 
-    await clearConnection(sql, authz.userId, parseInt(params.id), "interested");
+    await clearConnection(sql, authz.userId, parseInt(params.id), "interest");
 
     return Response.json("ok");
   },

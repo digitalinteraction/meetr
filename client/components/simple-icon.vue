@@ -13,6 +13,7 @@ defineEmits<{
     @dblclick="(e) => $emit('dblclick', e)"
     :title="label"
   >
+    <!-- :aria-hidden="!label" -->
     <use :href="`/assets/icons.svg#${name}`"></use>
   </svg>
 </template>

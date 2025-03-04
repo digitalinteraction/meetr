@@ -65,7 +65,7 @@ export interface ApiConnection {
   created: string;
   user_id: number;
   target_id: number;
-  kind: "interested" | "met";
+  kind: "interest" | "met";
   metadata: ApiMetadata;
 }
 
@@ -186,6 +186,13 @@ export class ApiClient {
       method: "POST",
       body: JSON.stringify(answers),
       headers: { "Content-Type": "application/json" },
+    });
+    return res.ok;
+  }
+
+  async setInterest(userId: number, interested: boolean): Promise<boolean> {
+    const res = await this.fetch(`users/${userId}/interest`, {
+      method: interested ? "POST" : "DELETE",
     });
     return res.ok;
   }
