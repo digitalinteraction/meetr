@@ -4,7 +4,10 @@
     "not_selected": "Please select"
   },
   "home": {
-    "title": "Hello World!"
+    "title": "Hello World!",
+    "text": "This is the home page",
+    "events_heading": "My events",
+    "profile_heading": "My Profile"
   },
   "event_detail": {
     "details_heading": "Event details",

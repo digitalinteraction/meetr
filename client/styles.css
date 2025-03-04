@@ -117,3 +117,7 @@ dl:not([class]) dd {
 dl:not([class]) > dd + dt {
   margin-top: var(--s1);
 }
+
+.userAvatar {
+  border-radius: 999999px;
+}
