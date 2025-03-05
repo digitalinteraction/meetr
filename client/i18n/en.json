@@ -7,7 +7,9 @@
     "title": "Hello World!",
     "text": "This is the home page",
     "events_heading": "My events",
-    "profile_heading": "My Profile"
+    "profile_heading": "My Profile",
+    "actions_heading": "Actions",
+    "logout_action": "Log out"
   },
   "event_detail": {
     "details_heading": "Event details",

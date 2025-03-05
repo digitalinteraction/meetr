@@ -176,6 +176,11 @@ export class ApiClient {
     return res.ok ? res.json() : null;
   }
 
+  async logout(): Promise<boolean> {
+    const res = await this.fetch("logout", { method: "POST" });
+    return res.ok;
+  }
+
   async getTaxonomies(): Promise<ApiTaxonomy[] | null> {
     const res = await this.fetch("taxonomies");
     return res.ok ? res.json() : null;

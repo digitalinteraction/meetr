@@ -382,6 +382,10 @@ function cookie(token: string) {
   return `${appConfig.auth.cookieName}=${token}; Max-Age=${30 * 24 * 60 * 60 * 1_000}; Path=/; HttpOnly`;
 }
 
+function expiredCookie() {
+  return `${appConfig.auth.cookieName}=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly`;
+}
+
 async function checkUser(sql: Sql, email: string, password: string) {
   const [record = null] = await sql<UserRecordWithPassword[]>`
     SELECT id, created, email, avatar_url, name, role, bio, password
@@ -414,6 +418,16 @@ const loginRoute = defineRoute({
     const headers = new Headers();
     headers.set("Set-Cookie", cookie(token));
 
+    return new Response("ok", { headers });
+  },
+});
+
+const logoutRoute = defineRoute({
+  method: "POST",
+  pathname: "/logout",
+  async handler() {
+    const headers = new Headers();
+    headers.set("Set-Cookie", expiredCookie());
     return new Response("ok", { headers });
   },
 });
@@ -554,6 +568,7 @@ const routes = [
   interestedRoute,
   uninterestedRoute,
   loginRoute,
+  logoutRoute,
   matchRoute,
   taxonomiesRoute,
 ];

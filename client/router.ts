@@ -10,6 +10,7 @@ import AppHome from "./views/app-home.vue";
 import EventDetail from "./views/event-detail.vue";
 import EventRegister from "./views/event-register.vue";
 import EventProfile from "./views/event-profile.vue";
+import LogIn from "./views/log-in.vue";
 
 const routes: RouteRecordRaw[] = [
   {
@@ -34,6 +35,11 @@ const routes: RouteRecordRaw[] = [
     path: "/event/:event_slug/profile/:user_id",
     component: EventProfile,
     props: true,
+  },
+  {
+    name: "login",
+    path: "/login",
+    component: LogIn,
   },
 ];
 
