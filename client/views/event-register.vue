@@ -50,7 +50,7 @@ function onAttend() {
         @submit="onAttend"
       />
 
-      <Debug :value="auth.profile" />
+      <!-- <Debug :value="auth.profile" /> -->
     </stack-layout>
   </MainLayout>
 </template>

@@ -28,7 +28,7 @@ async function onLogout() {
 </script>
 
 <template>
-  <stack-layout>
+  <stack-layout space="s2">
     <section class="flow">
       <!-- <h2>{{ text("home.profile_heading") }}</h2> -->
       <cluster-layout align="center" space="s-1">
@@ -66,11 +66,13 @@ async function onLogout() {
       </ul>
     </section>
 
-    <section class="flow">
-      <h2>{{ text("home.actions_heading") }}</h2>
-      <cluster-layout>
-        <button @click="onLogout">{{ text("home.logout_action") }}</button>
-      </cluster-layout>
+    <section>
+      <stack-layout space="s-2">
+        <h2>{{ text("home.actions_heading") }}</h2>
+        <cluster-layout>
+          <button @click="onLogout">{{ text("home.logout_action") }}</button>
+        </cluster-layout>
+      </stack-layout>
     </section>
   </stack-layout>
 </template>

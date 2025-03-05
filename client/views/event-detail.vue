@@ -70,7 +70,7 @@ const loginRoute = computed(() => ({
 
 <template>
   <MainLayout v-if="details && auth.loaded">
-    <stack-layout space="s2">
+    <stack-layout space="s3">
       <section class="flow">
         <h1>{{ details.event.name }}</h1>
         <div class="flow" v-html="details.event.content"></div>
@@ -151,8 +151,8 @@ const loginRoute = computed(() => ({
         </section>
       </template>
 
-      <Debug :value="details" label="event" />
-      <Debug :value="auth.profile" label="profile" />
+      <!-- <Debug :value="details" label="event" /> -->
+      <!-- <Debug :value="auth.profile" label="profile" /> -->
     </stack-layout>
   </MainLayout>
 </template>
