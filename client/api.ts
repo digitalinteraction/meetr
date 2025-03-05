@@ -176,8 +176,13 @@ export class ApiClient {
     return res.ok ? res.json() : null;
   }
 
+  async login(body: FormData): Promise<boolean> {
+    const res = await this.fetch("users/login", { method: "POST", body });
+    return res.ok;
+  }
+
   async logout(): Promise<boolean> {
-    const res = await this.fetch("logout", { method: "POST" });
+    const res = await this.fetch("users/logout", { method: "POST" });
     return res.ok;
   }
 

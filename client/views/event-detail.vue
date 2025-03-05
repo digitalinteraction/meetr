@@ -5,6 +5,7 @@ import MainLayout from "../components/main-layout.vue";
 import { apiClient, ApiEventAttendee, ApiEventDetails } from "../api";
 import { useAuth, useI18n } from "../lib";
 import ProfileRow from "../components/profile-row.vue";
+import { useRoute } from "vue-router";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -56,6 +57,15 @@ const people = computed(() => {
 function profileRoute(attendee: ApiEventAttendee) {
   return { name: "profile", params: { user_id: attendee.user_id } };
 }
+
+const route = useRoute();
+
+const loginRoute = computed(() => ({
+  name: "login",
+  query: {
+    redirect: route.fullPath,
+  },
+}));
 </script>
 
 <template>
@@ -87,6 +97,11 @@ function profileRoute(attendee: ApiEventAttendee) {
         <section class="flow">
           <h2>{{ text("event_detail.login_heading") }}</h2>
           <p>{{ text("event_detail.login_text") }}</p>
+          <p>
+            <RouterLink :to="loginRoute" class="button">
+              {{ text("event_detail.login_action") }}
+            </RouterLink>
+          </p>
         </section>
       </template>
 

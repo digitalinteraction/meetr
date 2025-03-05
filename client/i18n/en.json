@@ -25,6 +25,7 @@
 
     "login_heading": "Sign in",
     "login_text": "Sign in with your existing account to register for this event",
+    "login_action": "Log in",
 
     "attend_heading": "Attend event",
     "attend_text": "Add this event to your schedule and let the organisers know you are attending.",
@@ -54,5 +55,14 @@
     "back": "Back to event",
     "add_action": "Add to my list",
     "remove_action": "Remove from my list"
+  },
+  "login": {
+    "title": "Log in",
+    "text": "Use this page to log in to your existing Meetr account",
+    "email_label": "Email address",
+    "email_hint": "Your work email address that you signed up with",
+    "password_label": "Password",
+    "password_hint": "",
+    "submit_action": "Log in"
   }
 }

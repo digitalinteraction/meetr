@@ -400,7 +400,7 @@ async function checkUser(sql: Sql, email: string, password: string) {
 }
 
 const LoginBody = Structure.object({
-  email: Structure.string(),
+  emailAddress: Structure.string(),
   password: Structure.string(),
 });
 
@@ -408,10 +408,14 @@ const loginRoute = defineRoute({
   method: "POST",
   pathname: "/users/login",
   async handler({ request }) {
-    const body = assertRequestBody(LoginBody, await getRequestBody(request));
-    body.email = sanitiseEmailAddress(body.email);
+    const fields = getFormStrings(await request.formData(), [
+      "emailAddress",
+      "password",
+    ]);
+    const body = assertRequestBody(LoginBody, fields);
+    body.emailAddress = sanitiseEmailAddress(body.emailAddress);
 
-    const user = await checkUser(sql, body.email, body.password);
+    const user = await checkUser(sql, body.emailAddress, body.password);
     if (!user) throw HTTPError.unauthorized();
 
     const token = await useTokens().sign("user", { userId: user.id });
@@ -424,7 +428,7 @@ const loginRoute = defineRoute({
 
 const logoutRoute = defineRoute({
   method: "POST",
-  pathname: "/logout",
+  pathname: "/users/logout",
   async handler() {
     const headers = new Headers();
     headers.set("Set-Cookie", expiredCookie());

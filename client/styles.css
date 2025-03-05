@@ -121,3 +121,15 @@ dl:not([class]) > dd + dt {
 .userAvatar {
   border-radius: 999999px;
 }
+
+.formIssue {
+  color: red;
+  font-weight: bold;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+@media (prefers-color-scheme: dark) {
+  .formIssue {
+    color: #ee3d3d;
+  }
+}

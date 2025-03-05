@@ -64,7 +64,7 @@ const AppConfig = config.object({
   auth: config.object({
     cookieName: config.string({
       variable: "AUTH_COOKIE",
-      fallback: "vox_session",
+      fallback: "meetr_session",
     }),
   }),
   content: config.object({
