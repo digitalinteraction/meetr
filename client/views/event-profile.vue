@@ -9,7 +9,6 @@ import {
   useI18n,
   useTaxonomies,
 } from "../lib.ts";
-import Icon from "../components/icon.vue";
 import SvgIcon from "../components/svg-icon.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
@@ -57,7 +56,7 @@ const connection = computed(() => {
   if (!auth.value.profile || !details.value || !profile.value) return null;
 
   for (const attendee of details.value.connections) {
-    if (attendee.user_id === profile.value.user_id) continue;
+    if (attendee.target_id !== profile.value.user_id) continue;
     if (attendee.kind === "met") return "met";
     if (attendee.kind === "interest") return "interest";
   }

@@ -20,7 +20,7 @@ RUN npm run build:server
 FROM base AS dist
 ENV NODE_ENV=production
 RUN npm ci && npm cache clean --force
-COPY --from=builder --chown=node ["/app/server/dist/", "/app/server/source/"]
-WORKDIR /app/server
+COPY --from=builder --chown=node ["/app/server/dist/", "/app/source/"]
+WORKDIR /app/
 ENTRYPOINT ["node", "source/cli.js"]
 CMD ["serve"]
