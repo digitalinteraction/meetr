@@ -39,6 +39,8 @@ const altText = computed(() => `Headshot of ${props.profile.name}`);
 }
 .profileRow-avatar {
   border-radius: 50%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
 }
 .profileRow-name {
   font-size: 1.4em;
