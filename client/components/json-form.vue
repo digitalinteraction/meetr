@@ -8,7 +8,11 @@ const emit = defineEmits<{
   (e: "submit", answers: FormSubmission): void;
 }>();
 
-const props = defineProps<{ questions: ApiQuestion[]; submitLabel: string }>();
+const props = defineProps<{
+  questions: ApiQuestion[];
+  submitLabel: string;
+  disabled: boolean;
+}>();
 
 const taxonomies = useTaxonomies();
 
@@ -46,7 +50,10 @@ function onSubmit(e: Event) {
     </template>
     <cluster-layout space="s-1">
       <button type="submit">
-        {{ submitLabel }}
+        <cluster-layout align="center" space="s-2">
+          <LoadingSpinner v-if="disabled" />
+          {{ submitLabel }}
+        </cluster-layout>
       </button>
     </cluster-layout>
   </form>

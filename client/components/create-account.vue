@@ -1,6 +1,8 @@
 <script lang="ts" setup>
+import { computed, ref } from "vue";
 import { apiClient, ApiUser } from "../api.ts";
-import { useAuth, useI18n } from "../lib.ts";
+import { useI18n } from "../lib.ts";
+import LoadingSpinner from "./loading-spinner.vue";
 
 const text = useI18n();
 
@@ -8,20 +10,28 @@ const emit = defineEmits<{
   (e: "user", user: ApiUser): void;
 }>();
 
+const formState = ref<"input" | "working">("input");
+const isDisabled = computed(() => formState.value === "working");
+
 async function onSubmit(e: Event) {
+  formState.value = "working";
+
   const data = new FormData(e.target as HTMLFormElement);
 
   const avatar = data.get("avatar");
   if (avatar instanceof File && avatar.size > 5_000_000) {
+    formState.value = "input";
     return alert("File too big");
   }
 
   const profile = await apiClient.register(data);
   if (!profile) {
+    formState.value = "input";
     return alert("Something went wrong, please try again");
   }
 
   emit("user", profile);
+  formState.value = "input";
 }
 
 function onReset(e: Event) {
@@ -85,8 +95,11 @@ function onReset(e: Event) {
     </label>
 
     <cluster-layout space="s-1">
-      <button type="submit">
-        {{ text("create_account.submit_action") }}
+      <button type="submit" :disabled="isDisabled">
+        <cluster-layout align="center" space="s-2">
+          <LoadingSpinner v-if="isDisabled" />
+          {{ text("create_account.submit_action") }}
+        </cluster-layout>
       </button>
       <!-- <button type="reset">
         {{ text("create_account.reset_action") }}

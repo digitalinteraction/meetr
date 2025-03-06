@@ -1,4 +1,4 @@
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { apiClient, ApiProfile, ApiTaxonomy } from "./api.ts";
 import dev from "./i18n/dev.json" with { type: "json" };
 import en from "./i18n/en.json" with { type: "json" };

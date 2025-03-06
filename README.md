@@ -4,6 +4,8 @@
 
 ## dev notes
 
+- I manually set `nginx.ingress.kubernetes.io/proxy-body-size: 10m` on the Switchboard ingress
+
 **event questions**
 
 ```json
