@@ -1,11 +1,10 @@
 <script lang="ts" setup>
 import { computed, ref, watchEffect } from "vue";
-import Debug from "../components/debug.vue";
-import MainLayout from "../components/main-layout.vue";
-import { apiClient, ApiEventAttendee, ApiEventDetails } from "../api";
-import { useAuth, useI18n } from "../lib";
-import ProfileRow from "../components/profile-row.vue";
 import { useRoute } from "vue-router";
+import { apiClient, ApiEventAttendee, ApiEventDetails } from "../api";
+import MainLayout from "../components/main-layout.vue";
+import ProfileRow from "../components/profile-row.vue";
+import { useAuth, useI18n, usePeriodic } from "../lib";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -15,8 +14,16 @@ const text = useI18n();
 const auth = useAuth();
 
 watchEffect(async () => {
-  details.value = await apiClient.getEvent(props.event_slug);
+  await fetchDetails();
 });
+
+usePeriodic(10_000, async () => {
+  await fetchDetails();
+});
+
+async function fetchDetails() {
+  details.value = await apiClient.getEvent(props.event_slug);
+}
 
 const isAttending = computed(() => {
   if (!details.value || !auth.value.profile) return false;

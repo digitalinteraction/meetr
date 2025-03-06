@@ -1,4 +1,4 @@
-import { computed, onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { apiClient, ApiProfile, ApiTaxonomy } from "./api.ts";
 import dev from "./i18n/dev.json" with { type: "json" };
 import en from "./i18n/en.json" with { type: "json" };
@@ -65,3 +65,14 @@ export function useTaxonomies() {
 }
 
 export const FALLBACK_AVATAR = "#";
+
+export function usePeriodic(interval: number, block: () => any) {
+  const timer = ref();
+
+  onMounted(() => {
+    timer.value = setInterval(() => block(), interval);
+  });
+  onUnmounted(() => {
+    if (timer.value) clearInterval(timer.value);
+  });
+}
