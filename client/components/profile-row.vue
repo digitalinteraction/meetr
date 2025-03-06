@@ -48,6 +48,9 @@ const altText = computed(() => `Headshot of ${props.profile.name}`);
   color: var(--color);
   line-height: 1;
 }
+.profileRow stack-layout {
+  align-items: flex-start;
+}
 .profileRow:hover .profileRow-name {
   text-decoration: underline;
 }
