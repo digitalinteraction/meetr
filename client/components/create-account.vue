@@ -76,6 +76,7 @@ function onReset(e: Event) {
         accept="image/png, image/jpeg"
         name="avatar"
         id="profilePic"
+        captue="user"
         required
       />
     </label>
