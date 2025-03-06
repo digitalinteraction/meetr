@@ -1,5 +1,7 @@
 import { getConfiguration } from "gruber";
-import pkg from "../package.json" with { type: "json" };
+import fs from "node:fs";
+
+const pkg = JSON.parse(fs.readFileSync("../package.json", "utf8"));
 
 const config = getConfiguration();
 

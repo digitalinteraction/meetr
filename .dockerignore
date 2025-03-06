@@ -1,0 +1,10 @@
+#
+# Files to ignore from docker containers
+#
+
+*.env
+node_modules
+.cache
+.DS_Store
+.local
+dist
