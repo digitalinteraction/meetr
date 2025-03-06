@@ -4,7 +4,8 @@
 
 ## dev notes
 
-- I manually set `nginx.ingress.kubernetes.io/proxy-body-size: 10m` on the Switchboard ingress
+- I manually set `nginx.ingress.kubernetes.io/proxy-body-size: 10m` on the Switchboard ingress.
+  Plus on the container ingress too.
 
 **event questions**
 

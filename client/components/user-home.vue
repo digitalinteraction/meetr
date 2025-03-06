@@ -2,13 +2,8 @@
 import { apiClient, ApiEvent } from "../api.js";
 import ApiContent from "../components/api-content.vue";
 import SvgIcon from "../components/svg-icon.vue";
-import {
-  useI18n,
-  locale,
-  useAuth,
-  FALLBACK_AVATAR,
-  fetchAuth,
-} from "../lib.js";
+import { fetchAuth, useAuth, useI18n } from "../lib.js";
+import PersonRow from "./person-row.vue";
 
 const text = useI18n();
 
@@ -28,22 +23,14 @@ async function onLogout() {
 </script>
 
 <template>
-  <stack-layout space="s2">
+  <stack-layout space="s2" v-if="auth.profile">
     <section class="flow">
       <!-- <h2>{{ text("home.profile_heading") }}</h2> -->
-      <cluster-layout align="center" space="s-1">
-        <img
-          :src="auth.profile?.user.avatar_url ?? FALLBACK_AVATAR"
-          alt=""
-          class="userAvatar"
-          width="48"
-          height="48"
-        />
-        <stack-layout space="0">
-          <span class="profileRow-name">{{ auth.profile?.user.name }}</span>
-          <span class="profileRow-role">{{ auth.profile?.user.role }}</span>
-        </stack-layout>
-      </cluster-layout>
+      <PersonRow
+        :title="auth.profile.user.name"
+        :subtitle="auth.profile.user.role"
+        :avatar="auth.profile.user.avatar_url"
+      />
 
       <p>{{ auth.profile?.user.bio }}</p>
     </section>

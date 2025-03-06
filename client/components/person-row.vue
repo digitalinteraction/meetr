@@ -1,0 +1,61 @@
+<script lang="ts" setup>
+import { computed } from "vue";
+import { FALLBACK_AVATAR } from "../lib.ts";
+
+const props = defineProps<{
+  avatar?: string | null;
+  title: string;
+  subtitle: string;
+}>();
+
+const altText = computed(() => `Headshot of ${props.title}`);
+</script>
+
+<template>
+  <div class="personRow">
+    <cluster-layout align="center" space="s-1">
+      <slot name="before"></slot>
+      <img
+        class="personRow-avatar"
+        :src="avatar ?? FALLBACK_AVATAR"
+        width="48"
+        height="48"
+        :alt="altText"
+      />
+      <stack-layout space="0">
+        <span class="personRow-title">{{ title }}</span>
+        <span class="personRow-subtitle">{{ subtitle }}</span>
+      </stack-layout>
+      <slot name="after"></slot>
+    </cluster-layout>
+  </div>
+</template>
+
+<style>
+.personRow-avatar {
+  border-radius: 50%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+}
+.personRow-title {
+  font-size: 1.4em;
+  font-weight: bold;
+  color: var(--color);
+  line-height: 1;
+}
+.personRow stack-layout {
+  align-items: flex-start;
+}
+.personRow:hover .personRow-title {
+  text-decoration: underline;
+}
+.personRow:hover .personRow-avatar {
+  outline: var(--border-thin) solid var(--color);
+  outline-offset: calc(var(--border-thin) * -1);
+}
+.personRow-subtitle {
+  color: var(--color);
+  line-height: 1;
+  text-decoration: none;
+}
+</style>

@@ -127,10 +127,6 @@ dl:not([class]) > dd + dt {
   margin-top: var(--s1);
 }
 
-.userAvatar {
-  border-radius: 999999px;
-}
-
 .formIssue {
   color: red;
   font-weight: bold;
