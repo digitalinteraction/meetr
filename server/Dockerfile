@@ -18,7 +18,7 @@ RUN npm run build:server
 
 # [2] From the base again, install production dependencies and copy compiled code
 FROM base AS dist
-ENV NODE_ENV=production
+ENV NODE_ENV=production APP_HOST=0.0.0.0
 RUN npm ci && npm cache clean --force
 COPY --from=builder --chown=node ["/app/server/dist/", "/app/source/"]
 WORKDIR /app/

@@ -598,7 +598,7 @@ export async function runServer() {
   const server = stoppable(http.createServer(app), terminator.options.timeout);
 
   await new Promise<void>((resolve) => server.listen(port, host, resolve));
-  console.log("Listening on http://localhost:%d", port);
+  console.log("Listening on http://%s:%d", host, port);
 
   terminator.start(async () => {
     await store.close();
