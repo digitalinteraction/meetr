@@ -5,7 +5,7 @@
 # [0] A common base for both stages
 FROM node:22-alpine AS base
 WORKDIR /app
-RUN chown -R node:node /app && apk add --no-cache openssl
+RUN chown -R node:node /app && apk add --no-cache openssl libheif
 USER node
 COPY --chown=node ["package*.json", "tsconfig.json", "/app/"]
 
