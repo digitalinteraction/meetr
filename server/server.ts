@@ -45,7 +45,7 @@ import {
 
 const indexRoute = defineRoute({
   method: "GET",
-  pathname: "/api/",
+  pathname: "/",
   handler() {
     return Response.json({
       message: "ok",
@@ -56,7 +56,7 @@ const indexRoute = defineRoute({
 
 const healthzRoute = defineRoute({
   method: "GET",
-  pathname: "/api/healthz",
+  pathname: "/healthz",
   handler: () => terminator.getResponse(),
 });
 
@@ -338,37 +338,41 @@ const registerRoute = defineRoute({
 
     const avatar = data.get("avatar");
 
-    const [record] = await sql<UserRecord[]>`
-      INSERT INTO users ${sql(insert)}
-      RETURNING id, created, email, avatar_url, name, role, bio
-    `;
-
-    if (avatar instanceof File) {
-      const resizer = sharp().resize(512).toFormat("webp");
-      const readable = stream.Readable.fromWeb(
-        avatar.stream() as webStream.ReadableStream,
-      ).pipe(resizer);
-
-      const s3 = useS3();
-      const filename = `avatars/${record.id}.webp`;
-      await s3.putObject(
-        appConfig.s3.bucketName,
-        filename,
-        readable,
-        undefined,
-        { "x-amz-acl": "public-read" },
-      );
-
-      record.avatar_url = new URL(filename, appConfig.s3.cdnUrl).toString();
-
-      await sql`
-        UPDATE users
-        SET avatar_url = ${record.avatar_url}
-        WHERE id = ${record.id}
+    const record = await sql.begin(async (sql) => {
+      const [record] = await sql<UserRecord[]>`
+        INSERT INTO users ${sql(insert)}
+        RETURNING id, created, email, avatar_url, name, role, bio
       `;
-    }
 
-    // TODO: send email verification ...
+      if (avatar instanceof File) {
+        const resizer = sharp().resize(512).toFormat("webp").rotate();
+        const readable = stream.Readable.fromWeb(
+          avatar.stream() as webStream.ReadableStream,
+        ).pipe(resizer);
+
+        const s3 = useS3();
+        const filename = `avatars/${record.id}.webp`;
+        await s3.putObject(
+          appConfig.s3.bucketName,
+          filename,
+          readable,
+          undefined,
+          { "x-amz-acl": "public-read" },
+        );
+
+        record.avatar_url = new URL(filename, appConfig.s3.cdnUrl).toString();
+
+        await sql`
+          UPDATE users
+          SET avatar_url = ${record.avatar_url}
+          WHERE id = ${record.id}
+        `;
+      }
+
+      // TODO: send email verification ...
+
+      return record;
+    });
 
     const token = await useTokens().sign("user", { userId: record.id });
     const headers = new Headers();
