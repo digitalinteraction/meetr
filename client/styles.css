@@ -42,7 +42,9 @@
   padding: 1em;
 }
 
-input {
+/* TODO: alembic change? */
+input,
+textarea {
   color: currentColor;
 }
 
