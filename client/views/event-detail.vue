@@ -43,7 +43,7 @@ function compareProfileValue(user: unknown, target: unknown) {
     return user === target;
   }
   if (Array.isArray(user) && Array.isArray(target)) {
-    return user.every((v) => target.includes(v));
+    return user.some((v) => target.includes(v));
   }
   return false;
 }
@@ -54,16 +54,12 @@ function match(details: ApiEventDetails, profile: ApiEventAttendee) {
   if (!details.profile) return false;
   if (details.profile.user_id === profile.user_id) return false;
 
-  const matched = fields.every((field: string) => {
+  return fields.every((field: string) => {
     return compareProfileValue(
       details.profile!.answers[field],
       profile.answers[field],
     );
   });
-
-  // limit somehow
-
-  return matched;
 }
 
 const people = computed(() => {
