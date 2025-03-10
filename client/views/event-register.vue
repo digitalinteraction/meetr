@@ -1,27 +1,18 @@
 <script lang="ts" setup>
-import { ref, watchEffect } from "vue";
-import { apiClient, ApiEventDetails } from "../api.js";
-import { fetchAuth, useAuth, useI18n } from "../lib.js";
+import { fetchAuth, useAuth, useEventDetails, useI18n } from "../lib.js";
 
-import MainLayout from "../components/main-layout.vue";
-import CreateAccount from "../components/create-account.vue";
-import AttendEvent from "../components/attend-event.vue";
-import Debug from "../components/debug.vue";
 import { useRouter } from "vue-router";
+import AttendEvent from "../components/attend-event.vue";
+import CreateAccount from "../components/create-account.vue";
+import MainLayout from "../components/main-layout.vue";
 
 const text = useI18n();
 const auth = useAuth();
 const router = useRouter();
 
 const props = defineProps<{ event_slug: string }>();
-const details = ref<ApiEventDetails | null>();
 
-watchEffect(async () => {
-  if (props.event_slug) {
-    details.value = await apiClient.getEvent(props.event_slug);
-    if (!details.value) alert("TODO: event not found");
-  }
-});
+const { details } = useEventDetails(() => props.event_slug);
 
 function onUser() {
   fetchAuth();

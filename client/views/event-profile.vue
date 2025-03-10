@@ -2,7 +2,13 @@
 import { computed, ref, watchEffect } from "vue";
 
 import { apiClient, ApiEventDetails } from "../api.ts";
-import { FALLBACK_AVATAR, fetchAuth, useAuth, useI18n } from "../lib.ts";
+import {
+  FALLBACK_AVATAR,
+  fetchAuth,
+  useAuth,
+  useEventDetails,
+  useI18n,
+} from "../lib.ts";
 
 import MainLayout from "../components/main-layout.vue";
 import ProfileAnswers from "../components/profile-answers.vue";
@@ -10,7 +16,7 @@ import SvgIcon from "../components/svg-icon.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
 
-const details = ref<ApiEventDetails | null>(null);
+const { details, fetchDetails } = useEventDetails(() => props.event_slug);
 
 const profile = computed(() => {
   if (!details.value) return null;
@@ -20,14 +26,6 @@ const profile = computed(() => {
 });
 
 const altText = computed(() => `Profile picture for ${profile.value?.name}`);
-
-watchEffect(async () => {
-  await fetchDetails();
-});
-
-async function fetchDetails() {
-  details.value = await apiClient.getEvent(props.event_slug);
-}
 
 const auth = useAuth();
 
@@ -63,11 +61,16 @@ const eventRoute = computed(() => ({
   name: "event",
   params: { event_slug: props.event_slug },
 }));
+
+const matchRoute = computed(() => ({
+  name: "match",
+  params: { event_slug: props.event_slug, user_id: props.user_id },
+}));
 </script>
 
 <template>
   <MainLayout v-if="auth.profile && profile && details">
-    <stack-layout>
+    <stack-layout space="s3">
       <p>
         <RouterLink :to="eventRoute">
           <icon-layout space="s-3">
@@ -97,6 +100,17 @@ const eventRoute = computed(() => ({
       </section>
 
       <section class="flow">
+        <cluster-layout>
+          <RouterLink :to="matchRoute" class="button">
+            <icon-layout>
+              <SvgIcon name="share" />
+              {{ text("event_profile.match_action") }}
+            </icon-layout>
+          </RouterLink>
+        </cluster-layout>
+      </section>
+
+      <!-- <section class="flow">
         <stack-layout>
           <button v-if="connection === 'none'" @click="onAdd">
             {{ text("event_profile.add_action") }}
@@ -105,7 +119,7 @@ const eventRoute = computed(() => ({
             {{ text("event_profile.remove_action") }}
           </button>
         </stack-layout>
-      </section>
+      </section> -->
     </stack-layout>
   </MainLayout>
 </template>

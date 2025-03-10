@@ -1,5 +1,5 @@
-import { onMounted, onUnmounted, ref } from "vue";
-import { apiClient, ApiProfile, ApiTaxonomy } from "./api.ts";
+import { onMounted, onUnmounted, ref, watchEffect } from "vue";
+import { apiClient, ApiEventDetails, ApiProfile, ApiTaxonomy } from "./api.ts";
 import dev from "./i18n/dev.json" with { type: "json" };
 import en from "./i18n/en.json" with { type: "json" };
 
@@ -31,7 +31,7 @@ export interface ApiAuth {
 export const auth = ref<ApiAuth>({
   loaded: false,
   loading: null,
-  profile: null,
+  profile: null, // TODO: should be "record"
 });
 
 // TODO: should this use onMounted ??
@@ -75,4 +75,25 @@ export function usePeriodic(interval: number, block: () => any) {
   onUnmounted(() => {
     if (timer.value) clearInterval(timer.value);
   });
+}
+
+export function useEventDetails(getSlug: () => string) {
+  const details = ref<ApiEventDetails | null>(null);
+
+  async function fetchDetails() {
+    details.value = await apiClient.getEvent(getSlug());
+  }
+
+  watchEffect(() => fetchDetails());
+
+  return { details, fetchDetails };
+}
+
+export function parseHashParams(route: { hash?: string }) {
+  try {
+    if (!route.hash) return null;
+    return new URLSearchParams(route.hash.slice(1));
+  } catch {
+    return null;
+  }
 }

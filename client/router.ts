@@ -12,6 +12,7 @@ import EventRegister from "./views/event-register.vue";
 import EventProfile from "./views/event-profile.vue";
 import LogIn from "./views/log-in.vue";
 import ForgottenPassword from "./views/forgotten-password.vue";
+import EventMatch from "./views/event-match.vue";
 
 const routes: RouteRecordRaw[] = [
   {
@@ -46,6 +47,12 @@ const routes: RouteRecordRaw[] = [
     name: "forgot",
     path: "/forgot",
     component: ForgottenPassword,
+  },
+  {
+    name: "match",
+    path: "/event/:event_slug/match/:user_id",
+    props: true,
+    component: EventMatch,
   },
 ];
 

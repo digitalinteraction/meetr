@@ -23,6 +23,7 @@ export interface UserRecord {
   name: string; // full_name ???
   role: string; // job_title | subtitle ???
   bio: string;
+  match_token: string;
 }
 
 export type UserRecordWithPassword = UserRecord & {

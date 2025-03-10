@@ -2,7 +2,7 @@
 import { useRoute } from "vue-router";
 import MainLayout from "../components/main-layout.vue";
 import { computed, ref } from "vue";
-import { useI18n } from "../lib.ts";
+import { parseHashParams, useI18n } from "../lib.ts";
 import { apiClient } from "../api.ts";
 
 const route = useRoute();
@@ -16,14 +16,8 @@ const isWorking = computed(() => formState.value === "working");
 const loginRoute = { name: "login" };
 
 const token = computed(() => {
-  try {
-    if (!route.hash) return null;
-    const params = new URLSearchParams(route.hash.slice(1));
-    const token = params.get("token");
-    return token ? atob(token) : null;
-  } catch {
-    return null;
-  }
+  const token = parseHashParams(route)?.get("token") ?? null;
+  return token ? atob(token) : null;
 });
 
 async function onSubmitRequest(e: Event) {
@@ -84,7 +78,7 @@ function onDismiss() {
           </label>
 
           <cluster-layout>
-            <button type="submit" :disabled="isComplete">
+            <button type="submit" :disabled="isWorking">
               {{ text("submit_action") }}
             </button>
           </cluster-layout>
@@ -122,7 +116,7 @@ function onDismiss() {
           </label>
 
           <cluster-layout>
-            <button type="submit" :disabled="isComplete">
+            <button type="submit" :disabled="isWorking">
               {{ text("submit_action") }}
             </button>
           </cluster-layout>

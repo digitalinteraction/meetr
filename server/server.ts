@@ -16,6 +16,7 @@ import {
   HTTPError,
   Structure,
   trimIndentation,
+  useRandom,
 } from "gruber";
 import { ExpressRouter } from "gruber/express-router.js";
 import { marked } from "marked";
@@ -91,7 +92,7 @@ const contentRoute = defineRoute({
 
 async function getUser(sql: Sql, userId: number) {
   const [user = null] = await sql<UserRecord[]>`
-    SELECT id, created, email, avatar_url, name, role, bio
+    SELECT id, created, email, avatar_url, name, role, bio, match_token
     FROM users
     WHERE id = ${userId}
   `;
@@ -200,7 +201,7 @@ const meRoute = defineRoute({
       user,
       events: await getUserEvents(sql, user.id),
       connections: await getUserConnections(sql, user.id),
-      matchToken: await bcrypt.hash(`${user.id}`, SALT_ROUNDS),
+      matchToken: user.match_token,
     });
   },
 });
@@ -335,6 +336,30 @@ function getFormStrings<T extends string>(data: FormData, strings: T[]) {
 //   return "txt";
 // }
 
+function randomMatchToken(length: number) {
+  const r = useRandom();
+  const characters =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let output = "";
+  for (let i = 0; i < length; i++) {
+    output += characters[Math.floor(Math.random() * length)];
+  }
+  return output;
+}
+
+async function getMatchToken(sql: Sql) {
+  const records = await sql<{ token: string }[]>`
+    SELECT match_token as token FROM users
+  `;
+  const set = new Set(records.map((r) => r.token));
+
+  for (let i = 0; i < 100; i++) {
+    const token = randomMatchToken(8);
+    if (!set.has(token)) return token;
+  }
+  throw new Error("Failed to randomly generate token");
+}
+
 const registerRoute = defineRoute({
   method: "POST",
   pathname: "/users/register",
@@ -351,11 +376,12 @@ const registerRoute = defineRoute({
     insert.email = sanitiseEmailAddress(insert.email);
     insert.password = await bcrypt.hash(insert.password, SALT_ROUNDS);
 
+    const match_token = await getMatchToken(sql);
     const avatar = data.get("avatar");
 
     const record = await sql.begin(async (sql) => {
       const [record] = await sql<UserRecord[]>`
-        INSERT INTO users ${sql(insert)}
+        INSERT INTO users ${sql({ ...insert, match_token })}
         RETURNING id, created, email, avatar_url, name, role, bio
       `;
 

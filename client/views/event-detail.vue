@@ -1,31 +1,23 @@
 <script lang="ts" setup>
-import { computed, ref, watchEffect } from "vue";
+import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { apiClient, ApiEventAttendee, ApiEventDetails } from "../api.ts";
-import { useAuth, useI18n, usePeriodic } from "../lib.ts";
+import { ApiEventAttendee, ApiEventDetails } from "../api.ts";
+import { useAuth, useEventDetails, useI18n, usePeriodic } from "../lib.ts";
 
 import MainLayout from "../components/main-layout.vue";
-import ProfileRow from "../components/profile-row.vue";
 import ProfileAnswers from "../components/profile-answers.vue";
+import ProfileRow from "../components/profile-row.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
-const details = ref<ApiEventDetails | null>();
+const { details, fetchDetails } = useEventDetails(() => props.event_slug);
 
 const text = useI18n();
 const auth = useAuth();
 
-watchEffect(async () => {
-  await fetchDetails();
-});
-
 usePeriodic(10_000, async () => {
   await fetchDetails();
 });
-
-async function fetchDetails() {
-  details.value = await apiClient.getEvent(props.event_slug);
-}
 
 const isAttending = computed(() => {
   if (!details.value || !auth.value.profile) return false;

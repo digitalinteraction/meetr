@@ -54,7 +54,8 @@
   "event_profile": {
     "back": "Back to event",
     "add_action": "Add to my list",
-    "remove_action": "Remove from my list"
+    "remove_action": "Remove from my list",
+    "match_action": "Share details"
   },
   "login": {
     "title": "Log in",
@@ -77,5 +78,12 @@
     "login_action": "Log in",
     "sent_message": "We have emailled you a password-reset link, if an account exists with that email address",
     "reset_message": "Your password has been reset"
+  },
+  "match": {
+    "title": "Exchange contact details",
+    "text": "You can exchange details with this person to share your email addresses with each other.",
+
+    "instructions_title": "Instructions",
+    "instructions_text": "To share details, either get them to scan this QR code or scan their QR code. You will both be matched and receive each others contact information."
   }
 }
