@@ -164,7 +164,9 @@ const eventDetailRoute = defineRoute({
       `;
     }
 
-    return Response.json({ event, attendees, connections });
+    const profile = attendees.find((r) => r.user_id === authz?.userId) ?? null;
+
+    return Response.json({ event, attendees, connections, profile });
   },
 });
 

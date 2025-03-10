@@ -13,11 +13,11 @@
   },
   "event_detail": {
     "details_heading": "Event details",
-    "targets_heading": "My list",
-    "targets_text": "These are the people you've said you'd like to meet",
+    "targets_heading": "My highlights",
+    "targets_text": "These are people we think you should go meet",
     "no_targets": "Add attendees below to get started",
     "attendees_heading": "Attendees",
-    "attendees_text": "Here is everyone attending the event, take a look through and pick some people you'd like to meet.",
+    "attendees_text": "Here is everyone attending the event.",
 
     "register_heading": "Sign up",
     "register_text": "Create an account to register for this event and attend other events at NortHFutures",

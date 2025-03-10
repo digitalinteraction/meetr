@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import { computed, ref, watchEffect } from "vue";
 import { useRoute } from "vue-router";
-import { apiClient, ApiEventAttendee, ApiEventDetails } from "../api";
+import { apiClient, ApiEventAttendee, ApiEventDetails } from "../api.ts";
+import { useAuth, useI18n, usePeriodic } from "../lib.ts";
+
 import MainLayout from "../components/main-layout.vue";
 import ProfileRow from "../components/profile-row.vue";
-import { useAuth, useI18n, usePeriodic } from "../lib";
+import ProfileAnswers from "../components/profile-answers.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -36,11 +38,41 @@ const registerRoute = computed(() => {
   return { name: "register", params: { event_slug: props.event_slug } };
 });
 
+function compareProfileValue(user: unknown, target: unknown) {
+  if (typeof user === "string" && typeof target === "string") {
+    return user === target;
+  }
+  if (Array.isArray(user) && Array.isArray(target)) {
+    return user.every((v) => target.includes(v));
+  }
+  return false;
+}
+
+function match(details: ApiEventDetails, profile: ApiEventAttendee) {
+  const fields = details.event.metadata.match_fields ?? null;
+  if (!Array.isArray(fields)) return false;
+  if (!details.profile) return false;
+  if (details.profile.user_id === profile.user_id) return false;
+
+  const matched = fields.every((field: string) => {
+    return compareProfileValue(
+      details.profile!.answers[field],
+      profile.answers[field],
+    );
+  });
+
+  // limit somehow
+
+  return matched;
+}
+
 const people = computed(() => {
+  const everyone: ApiEventAttendee[] = [];
   const interested: ApiEventAttendee[] = [];
   const uninterested: ApiEventAttendee[] = [];
+  let highlights: ApiEventAttendee[] = [];
 
-  if (!details.value) return { interested, uninterested };
+  if (!details.value) return { everyone, interested, uninterested, highlights };
 
   const interest = new Set(
     details.value.connections
@@ -51,6 +83,8 @@ const people = computed(() => {
   for (const attendee of details.value.attendees) {
     if (attendee.user_id === auth.value?.profile?.user.id) continue;
 
+    everyone.push(attendee);
+
     if (interest.has(attendee.user_id)) {
       interested.push(attendee);
     } else {
@@ -58,7 +92,11 @@ const people = computed(() => {
     }
   }
 
-  return { interested, uninterested };
+  highlights = details.value.attendees.filter((profile) =>
+    match(details.value!, profile),
+  );
+
+  return { everyone, interested, uninterested, highlights };
 });
 
 function profileRoute(attendee: ApiEventAttendee) {
@@ -117,13 +155,13 @@ const loginRoute = computed(() => ({
           <h2>{{ text("event_detail.targets_heading") }}</h2>
           <p>{{ text("event_detail.targets_text") }}</p>
 
-          <blockquote v-if="people.interested.length === 0">
+          <blockquote v-if="people.highlights.length === 0">
             {{ text("event_detail.no_targets") }}
           </blockquote>
 
           <stack-layout>
             <ProfileRow
-              v-for="person in people.interested"
+              v-for="person in people.highlights"
               :profile="person"
               :event="details.event"
               :to="profileRoute(person)"
@@ -137,12 +175,18 @@ const loginRoute = computed(() => ({
 
           <stack-layout>
             <ProfileRow
-              v-for="person in people.uninterested"
+              v-for="person in people.everyone"
               :profile="person"
               :event="details.event"
               :to="profileRoute(person)"
             />
           </stack-layout>
+        </section>
+
+        <section class="flow" v-if="details.profile">
+          <h2>My profile</h2>
+          <p>Here is your profile for the event</p>
+          <ProfileAnswers :details="details" :profile="details.profile" />
         </section>
       </template>
 

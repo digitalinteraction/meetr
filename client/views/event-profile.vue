@@ -1,14 +1,11 @@
 <script lang="ts" setup>
 import { computed, ref, watchEffect } from "vue";
-import MainLayout from "../components/main-layout.vue";
+
 import { apiClient, ApiEventDetails } from "../api.ts";
-import {
-  FALLBACK_AVATAR,
-  fetchAuth,
-  useAuth,
-  useI18n,
-  useTaxonomies,
-} from "../lib.ts";
+import { FALLBACK_AVATAR, fetchAuth, useAuth, useI18n } from "../lib.ts";
+
+import MainLayout from "../components/main-layout.vue";
+import ProfileAnswers from "../components/profile-answers.vue";
 import SvgIcon from "../components/svg-icon.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
@@ -30,24 +27,6 @@ watchEffect(async () => {
 
 async function fetchDetails() {
   details.value = await apiClient.getEvent(props.event_slug);
-}
-
-const questions = computed(() => {
-  if (!details.value) return [];
-  const qs: string[] = details.value.event.metadata?.profile_fields ?? [];
-  return qs
-    .map((name) => details.value?.event.questions.find((q) => q.id === name)!)
-    .filter((q) => q);
-});
-
-const taxonomies = useTaxonomies();
-
-function getLabel(taxonomy: number, label: number) {
-  return (
-    taxonomies.value
-      ?.find((t) => t.id === taxonomy)
-      ?.labels.find((l) => l.id === label) ?? null
-  );
 }
 
 const auth = useAuth();
@@ -87,7 +66,7 @@ const eventRoute = computed(() => ({
 </script>
 
 <template>
-  <MainLayout v-if="auth.profile && profile">
+  <MainLayout v-if="auth.profile && profile && details">
     <stack-layout>
       <p>
         <RouterLink :to="eventRoute">
@@ -114,24 +93,7 @@ const eventRoute = computed(() => ({
       </section>
 
       <section class="flow">
-        <dl>
-          <template v-for="question in questions" class="flow">
-            <dt>{{ question.label }}</dt>
-            <dd v-if="question.type === 'string'">
-              {{ profile.answers[question.id] }}
-            </dd>
-            <dd v-if="question.type === 'label'">
-              <cluster-layout space="s-1">
-                <span
-                  v-for="id in profile.answers[question.id]"
-                  class="inlineLabel"
-                >
-                  {{ getLabel(question.taxonomy_id, id)?.name }}
-                </span>
-              </cluster-layout>
-            </dd>
-          </template>
-        </dl>
+        <ProfileAnswers :details="details" :profile="profile" />
       </section>
 
       <section class="flow">

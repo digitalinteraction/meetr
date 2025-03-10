@@ -32,6 +32,9 @@ const altText = computed(() => `Headshot of ${props.title}`);
 </template>
 
 <style>
+a:has(.personRow) {
+  text-decoration: none;
+}
 .personRow-avatar {
   border-radius: 50%;
   aspect-ratio: 1/1;
@@ -46,16 +49,15 @@ const altText = computed(() => `Headshot of ${props.title}`);
 .personRow stack-layout {
   align-items: flex-start;
 }
-.personRow:hover .personRow-title {
+a:hover .personRow-title {
   text-decoration: underline;
 }
-.personRow:hover .personRow-avatar {
+a:hover .personRow-avatar {
   outline: var(--border-thin) solid var(--color);
   outline-offset: calc(var(--border-thin) * -1);
 }
 .personRow-subtitle {
   color: var(--color);
   line-height: 1;
-  text-decoration: none;
 }
 </style>

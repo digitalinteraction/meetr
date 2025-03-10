@@ -24,9 +24,3 @@ defineProps<{
     </PersonRow>
   </RouterLink>
 </template>
-
-<style>
-.profileRow {
-  text-decoration: none;
-}
-</style>

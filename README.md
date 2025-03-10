@@ -37,6 +37,7 @@
 
 ```json
 {
-  "profile_fields": ["category"]
+  "profile_fields": ["category", "mystery", "themes"],
+  "match_fields": ["category"]
 }
 ```

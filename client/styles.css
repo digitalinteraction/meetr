@@ -121,9 +121,10 @@ toolbar-layout .toolbar\:expand {
 dl:not([class]) dt {
   font-weight: 600;
   font-size: 1.2em;
+  line-height: 1.2;
 }
 dl:not([class]) dd {
-  margin-block-start: var(--s-3);
+  margin-block-start: var(--s-4);
 }
 dl:not([class]) > dd + dt {
   margin-top: var(--s1);

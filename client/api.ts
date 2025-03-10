@@ -73,6 +73,7 @@ export interface ApiEventDetails {
   event: ApiEvent;
   attendees: ApiEventAttendee[];
   connections: ApiConnection[];
+  profile: ApiEventAttendee | null;
 }
 
 export interface ApiUser {
