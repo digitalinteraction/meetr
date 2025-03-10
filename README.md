@@ -7,6 +7,8 @@
 - I manually set `nginx.ingress.kubernetes.io/proxy-body-size: 10m` on the Switchboard ingress.
   Plus on the container ingress too.
 
+**important** — move to non-local `qrcodejs` dependency
+
 **event questions**
 
 ```json
