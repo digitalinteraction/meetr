@@ -15,6 +15,7 @@ import {
   getRequestBody,
   HTTPError,
   Structure,
+  trimIndentation,
 } from "gruber";
 import { ExpressRouter } from "gruber/express-router.js";
 import { marked } from "marked";
@@ -28,6 +29,7 @@ import {
   sanitiseEmailAddress,
   terminator,
   useAuthz,
+  useEmail,
   useS3,
   useStore,
   useTokens,
@@ -42,6 +44,8 @@ import {
   UserRecord,
   UserRecordWithPassword,
 } from "./types.ts";
+
+const SALT_ROUNDS = 10;
 
 const indexRoute = defineRoute({
   method: "GET",
@@ -90,6 +94,15 @@ async function getUser(sql: Sql, userId: number) {
     SELECT id, created, email, avatar_url, name, role, bio
     FROM users
     WHERE id = ${userId}
+  `;
+  return user;
+}
+
+async function getUserByEmail(sql: Sql, email: string) {
+  const [user = null] = await sql<UserRecord[]>`
+    SELECT id, created, email, avatar_url, name, role, bio
+    FROM users
+    WHERE email = ${email}
   `;
   return user;
 }
@@ -185,7 +198,7 @@ const meRoute = defineRoute({
       user,
       events: await getUserEvents(sql, user.id),
       connections: await getUserConnections(sql, user.id),
-      matchToken: await bcrypt.hash(`${user.id}`, 10),
+      matchToken: await bcrypt.hash(`${user.id}`, SALT_ROUNDS),
     });
   },
 });
@@ -334,7 +347,7 @@ const registerRoute = defineRoute({
     ]);
     const insert = assertRequestBody(RegisterBody, fields);
     insert.email = sanitiseEmailAddress(insert.email);
-    insert.password = await bcrypt.hash(insert.password, 10); // TODO: pick number
+    insert.password = await bcrypt.hash(insert.password, SALT_ROUNDS);
 
     const avatar = data.get("avatar");
 
@@ -412,11 +425,7 @@ const loginRoute = defineRoute({
   method: "POST",
   pathname: "/users/login",
   async handler({ request }) {
-    const fields = getFormStrings(await request.formData(), [
-      "emailAddress",
-      "password",
-    ]);
-    const body = assertRequestBody(LoginBody, fields);
+    const body = assertRequestBody(LoginBody, await getRequestBody(request));
     body.emailAddress = sanitiseEmailAddress(body.emailAddress);
 
     const user = await checkUser(sql, body.emailAddress, body.password);
@@ -427,6 +436,78 @@ const loginRoute = defineRoute({
     headers.set("Set-Cookie", cookie(token));
 
     return new Response("ok", { headers });
+  },
+});
+
+const ForgotBody = Structure.object({
+  emailAddress: Structure.string(),
+});
+
+// TODO: this probably isn't best-practise
+function getUserResetToken(user: UserRecord) {
+  return bcrypt.hash(user.email, SALT_ROUNDS);
+}
+
+const forgotRoute = defineRoute({
+  method: "POST",
+  pathname: "/users/forgot",
+  async handler({ request }) {
+    const email = useEmail();
+
+    const body = assertRequestBody(ForgotBody, await getRequestBody(request));
+    const emailAddress = sanitiseEmailAddress(body.emailAddress);
+
+    const user = await getUserByEmail(sql, emailAddress);
+
+    if (user) {
+      const hash = await getUserResetToken(user);
+      const link = new URL("forgot", appConfig.client.url);
+      link.hash = "token=" + btoa(hash);
+
+      await email.send({
+        emailAddress: emailAddress,
+        subject: "Forgotten Password - Meetr",
+        html: trimIndentation`
+          <p>Here is your password-reset link. If you did not request it, please ignore this email.</p>
+          <p>
+            <a href="${link.toString()}">Reset my password</a>
+          </p>
+        `,
+      });
+    }
+
+    return new Response("ok");
+  },
+});
+
+const ResetBody = Structure.object({
+  emailAddress: Structure.string(),
+  password: Structure.string(),
+  token: Structure.string(),
+});
+
+const resetRoute = defineRoute({
+  method: "POST",
+  pathname: "/users/reset",
+  async handler({ request }) {
+    const body = assertRequestBody(ResetBody, await getRequestBody(request));
+    const emailAddress = sanitiseEmailAddress(body.emailAddress);
+
+    const user = await getUserByEmail(sql, emailAddress);
+    if (!user) throw HTTPError.unauthorized();
+
+    const valid = await bcrypt.compare(user.email, body.token);
+    if (!valid) throw HTTPError.unauthorized();
+
+    const newPassword = await bcrypt.hash(body.password, SALT_ROUNDS);
+
+    await sql`
+      UPDATE users
+      SET password = ${newPassword}
+      WHERE id = ${user.id}
+    `;
+
+    return new Response("ok");
   },
 });
 
@@ -579,6 +660,8 @@ const routes = [
   logoutRoute,
   matchRoute,
   taxonomiesRoute,
+  forgotRoute,
+  resetRoute,
 ];
 
 export interface ServerOptions {

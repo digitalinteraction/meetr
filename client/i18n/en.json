@@ -63,6 +63,19 @@
     "email_hint": "Your work email address that you signed up with",
     "password_label": "Password",
     "password_hint": "",
-    "submit_action": "Log in"
+    "submit_action": "Log in",
+    "forgot_action": "Forgotten password?"
+  },
+  "forgot": {
+    "title": "Forgotten password",
+    "text": "Use this page to reset your Meetr password",
+    "email_label": "Email address",
+    "email_hint": "The address you signed up to Meetr with",
+    "password_label": "New password",
+    "submit_action": "Submit",
+    "dismiss_action": "OK",
+    "login_action": "Log in",
+    "sent_message": "We have emailled you a password-reset link, if an account exists with that email address",
+    "reset_message": "Your password has been reset"
   }
 }

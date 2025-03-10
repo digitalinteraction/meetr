@@ -186,6 +186,18 @@ export class ApiClient {
     return res.ok;
   }
 
+  /** @param {FormData} body with "emailAddress" */
+  async forgot(body: FormData) {
+    const res = await this.fetch("users/forgot", { method: "POST", body });
+    return res.ok;
+  }
+
+  /** @param {FormData} body with "emailAddress", "token", "password" */
+  async reset(body: FormData) {
+    const res = await this.fetch("users/reset", { method: "POST", body });
+    return res.ok;
+  }
+
   async getTaxonomies(): Promise<ApiTaxonomy[] | null> {
     const res = await this.fetch("taxonomies");
     return res.ok ? res.json() : null;

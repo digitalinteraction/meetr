@@ -141,6 +141,27 @@ dl:not([class]) > dd + dt {
   }
 }
 
+.formComplete {
+  color: #036803;
+  font-weight: bold;
+  background: #ceeace;
+  padding: var(--s1);
+  border-radius: var(--s-1);
+}
+@media (prefers-color-scheme: dark) {
+  .formComplete {
+    color: #98e398;
+    background: #186a18;
+  }
+}
+
 a icon-layout > span {
   text-decoration: underline;
+}
+
+hr {
+  border: none;
+  padding: var(--s1) 0 0;
+  margin: var(--s1) 0 0;
+  border-top: var(--border-thin) solid var(--border);
 }

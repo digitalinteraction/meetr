@@ -11,6 +11,10 @@ const text = useI18n("login");
 const error = ref<string>();
 const route = useRoute();
 
+const forgotRoute = {
+  name: "forgot",
+};
+
 function getRedirect(input: any) {
   if (typeof input !== "string") return null;
   const url = new URL(input, appConfig.SELF_URL);
@@ -60,6 +64,14 @@ async function onSubmit(e: Event) {
             {{ text("submit_action") }}
           </button>
         </cluster-layout>
+
+        <hr />
+
+        <p>
+          <RouterLink :to="forgotRoute">
+            {{ text("forgot_action") }}
+          </RouterLink>
+        </p>
       </form>
     </stack-layout>
   </MainLayout>
