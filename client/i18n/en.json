@@ -55,6 +55,8 @@
     "back": "Back to event",
     "add_action": "Add to my list",
     "remove_action": "Remove from my list",
+    "match_title": "Exchange contact details",
+    "match_text": "When you meet this person, use this to share you contact details together.",
     "match_action": "Share details"
   },
   "login": {
@@ -81,9 +83,6 @@
   },
   "match": {
     "title": "Exchange contact details",
-    "text": "You can exchange details with this person to share your email addresses with each other.",
-
-    "instructions_title": "Instructions",
-    "instructions_text": "To share details, either get them to scan this QR code or scan their QR code. You will both be matched and receive each others contact information."
+    "text": "You can exchange details with this person to share your email addresses with each other."
   }
 }

@@ -6,7 +6,7 @@ import express from "express";
 import { defineRoute, RouteDefinition } from "gruber";
 import { ExpressRouter } from "gruber/express-router.js";
 import morgan from "morgan";
-import { ServerSentEventMessage, ServerSentEventStream } from "./lib/sse.ts";
+import { ServerSentEventMessage, ServerSentEventStream } from "gruber";
 
 const methods = [
   "GET",
@@ -107,6 +107,9 @@ export async function echoCommand() {
         start(controller) {
           const nv = sessions.get(params.session) ?? [];
           sessions.set(params.session, nv.concat({ id, controller }));
+        },
+        cancel() {
+          // clean up?
         },
       });
 

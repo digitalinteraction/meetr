@@ -8,12 +8,14 @@ import webStream from "node:stream/web";
 import bcrypt from "bcrypt";
 import cors from "cors";
 import express from "express";
-import sharp from "sharp";
 import {
   assertRequestBody,
   defineRoute,
   getRequestBody,
   HTTPError,
+  ServerSentEventMessage,
+  ServerSentEventStream,
+  sseHeaders,
   Structure,
   trimIndentation,
   useRandom,
@@ -21,15 +23,18 @@ import {
 import { ExpressRouter } from "gruber/express-router.js";
 import { marked } from "marked";
 import morgan from "morgan";
+import sharp from "sharp";
 import stoppable from "stoppable";
 
 import { Sql } from "postgres";
 import { appConfig } from "./config.js";
 import { sql } from "./database.js";
 import {
+  consume,
   sanitiseEmailAddress,
   terminator,
   useAuthz,
+  useBroker,
   useEmail,
   useS3,
   useStore,
@@ -104,6 +109,15 @@ async function getUserByEmail(sql: Sql, email: string) {
     SELECT id, created, email, avatar_url, name, role, bio
     FROM users
     WHERE email = ${email}
+  `;
+  return user;
+}
+
+async function getUserByToken(sql: Sql, token: string) {
+  const [user = null] = await sql<UserRecord[]>`
+    SELECT id, created, email, avatar_url, name, role, bio
+    FROM users
+    WHERE match_token = ${token}
   `;
   return user;
 }
@@ -615,7 +629,7 @@ const uninterestedRoute = defineRoute({
 });
 
 const MatchBody = Structure.object({
-  id: Structure.number(),
+  // id: Structure.number(),
   token: Structure.string(),
 });
 
@@ -624,15 +638,13 @@ const matchRoute = defineRoute({
   pathname: "/match",
   async handler({ request, params }) {
     const authz = await useAuthz().assertUser(request, { scope: "user" });
-    console.log("authz", authz);
 
-    const target = assertRequestBody(MatchBody, await request.json());
+    const body = assertRequestBody(MatchBody, await request.json());
 
-    console.log("target", target);
+    console.log("match", body);
 
-    const valid = await bcrypt.compare(`${target.id}`, target.token);
-
-    if (!valid) throw HTTPError.unauthorized();
+    const target = await getUserByToken(sql, body.token);
+    if (!target) throw HTTPError.unauthorized();
 
     await sql`
       INSERT INTO connections (user_id, target_id, kind)
@@ -671,7 +683,68 @@ const taxonomiesRoute = defineRoute({
   },
 });
 
-// TODO: forgotten password
+type UserEvent = {
+  kind: string;
+  payload: any;
+};
+
+const streamUserEventsRoute = defineRoute({
+  method: "GET",
+  pathname: "/users/events",
+  async handler({ request }) {
+    const auth = await useAuthz().assertUser(request);
+    const broker = useBroker();
+
+    const transformer = new TransformStream<UserEvent, ServerSentEventMessage>({
+      transform({ kind, ...payload }, controller) {
+        controller.enqueue({
+          event: kind,
+          data: JSON.stringify(payload),
+        });
+      },
+    });
+
+    const stream = broker
+      .stream<UserEvent>(`/users/${auth.userId}/events`)
+      .pipeThrough(transformer)
+      .pipeThrough(new ServerSentEventStream());
+
+    setImmediate(() => {
+      broker.emit(`/users/${auth.userId}/events`, { kind: "ping" });
+    });
+
+    return new Response(stream, {
+      headers: sseHeaders,
+    });
+  },
+});
+
+const UserEventBody = Structure.union([
+  Structure.object({
+    kind: Structure.literal("join"),
+  }),
+]);
+
+const pushUserEventRoute = defineRoute({
+  method: "POST",
+  pathname: "/users/:token/events",
+  async handler({ request, params }) {
+    await useAuthz().assertUser(request);
+
+    const target = await getUserByToken(sql, params.token);
+    if (!target) return new Response("ok");
+
+    // TODO: validate JSON payload
+
+    useBroker().emit(
+      `/users/${target.id}/events`,
+      // assertRequestBody(UserEventBody, await getRequestBody(request)),
+      await request.json(),
+    );
+
+    return new Response("ok");
+  },
+});
 
 const routes = [
   indexRoute,
@@ -690,6 +763,8 @@ const routes = [
   taxonomiesRoute,
   forgotRoute,
   resetRoute,
+  streamUserEventsRoute,
+  pushUserEventRoute,
 ];
 
 export interface ServerOptions {

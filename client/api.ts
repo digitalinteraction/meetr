@@ -219,8 +219,53 @@ export class ApiClient {
     });
     return res.ok;
   }
+
+  streamUserEvents() {
+    return new JsonEventSource<ApiUserEventMap>(this.endpoint("users/events"), {
+      withCredentials: true,
+    });
+  }
+
+  async sendUserEvent(token: string, event: any): Promise<void> {
+    await this.fetch(`users/${token}/events`, {
+      method: "POST",
+      ...this.jsonBody(event),
+    });
+  }
+
+  async match(token: string) {
+    const res = await this.fetch("match", {
+      method: "POST",
+      ...this.jsonBody({ token }),
+    });
+    return res.ok;
+  }
 }
 
 export const apiClient = new ApiClient(appConfig.SERVER_URL, {
   credentials: "include",
 });
+
+export type ApiUserEvent<T extends keyof ApiUserEventMap> =
+  ApiUserEventMap[T] & { kind: T };
+
+export type ApiUserEventMap = {
+  join: { token: string; id: number };
+  ping: {};
+  match: {};
+  confirm: { value: boolean };
+};
+
+export class JsonEventSource<
+  T extends Record<string, unknown> = any,
+> extends EventSource {
+  addJsonListener<K extends keyof T>(event: K, listener: (arg: T[K]) => void) {
+    this.addEventListener(event as string, (event) => {
+      try {
+        listener(JSON.parse(event.data));
+      } catch (error) {
+        console.error("JsonEventSource error", error);
+      }
+    });
+  }
+}

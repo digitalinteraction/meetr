@@ -12,5 +12,6 @@ watchEffect(async () => {
 </script>
 
 <template>
+  <!-- TODO: I'd like this to not have a root-level div -->
   <div v-if="content" v-html="content"></div>
 </template>

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { computed, ref, watchEffect } from "vue";
+import { computed } from "vue";
 
-import { apiClient, ApiEventDetails } from "../api.ts";
+import { apiClient } from "../api.ts";
 import {
   FALLBACK_AVATAR,
   fetchAuth,
@@ -100,6 +100,8 @@ const matchRoute = computed(() => ({
       </section>
 
       <section class="flow">
+        <h2>{{ text("event_profile.match_title") }}</h2>
+        <p>{{ text("event_profile.match_text") }}</p>
         <cluster-layout>
           <RouterLink :to="matchRoute" class="button">
             <icon-layout>

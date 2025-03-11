@@ -6,13 +6,14 @@ const props = defineProps<{
   avatar?: string | null;
   title: string;
   subtitle: string;
+  inverse?: boolean;
 }>();
 
 const altText = computed(() => `Headshot of ${props.title}`);
 </script>
 
 <template>
-  <div class="personRow">
+  <div class="personRow" :data-inverse="inverse || undefined">
     <cluster-layout align="center" space="s-1">
       <slot name="before"></slot>
       <img
@@ -32,6 +33,12 @@ const altText = computed(() => `Headshot of ${props.title}`);
 </template>
 
 <style>
+.personRow[data-inverse] > cluster-layout {
+  flex-direction: row-reverse;
+}
+.personRow[data-inverse] > cluster-layout > stack-layout {
+  align-items: flex-end;
+}
 a:has(.personRow) {
   text-decoration: none;
 }
