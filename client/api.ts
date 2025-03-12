@@ -43,6 +43,17 @@ export interface ApiEvent {
   metadata: ApiMetadata;
 }
 
+export interface ApiMetUser {
+  id: number;
+  created: string;
+  email: string;
+  avatar_url: string | null;
+  name: string;
+  role: string;
+  bio: string;
+  match_token: string;
+}
+
 // export interface ApiAttendance {
 //   id: number;
 //   created: string;
@@ -74,6 +85,7 @@ export interface ApiEventDetails {
   attendees: ApiEventAttendee[];
   connections: ApiConnection[];
   profile: ApiEventAttendee | null;
+  met: ApiMetUser[];
 }
 
 export interface ApiUser {

@@ -161,6 +161,10 @@ const loginRoute = computed(() => ({
           <h2>{{ text("event_detail.attendees_heading") }}</h2>
           <p>{{ text("event_detail.attendees_text") }}</p>
 
+          <blockquote v-if="people.highlights.length === 0">
+            {{ text("event_detail.no_attendees_text") }}
+          </blockquote>
+
           <stack-layout>
             <ProfileRow
               v-for="person in people.everyone"

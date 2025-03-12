@@ -3,6 +3,7 @@ import { ApiQuestion } from "../api.ts";
 import { FormSubmission, useTaxonomies } from "../lib.ts";
 import LabelQuestion from "./label-question.vue";
 import StringQuestion from "./string-question.vue";
+import LoadingSpinner from "./loading-spinner.vue";
 
 const emit = defineEmits<{
   (e: "submit", answers: FormSubmission): void;

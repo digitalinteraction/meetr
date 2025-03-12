@@ -13,6 +13,7 @@ import {
 import MainLayout from "../components/main-layout.vue";
 import ProfileAnswers from "../components/profile-answers.vue";
 import SvgIcon from "../components/svg-icon.vue";
+import MatchDetails from "../components/match-details.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
 
@@ -28,34 +29,33 @@ const profile = computed(() => {
 const altText = computed(() => `Profile picture for ${profile.value?.name}`);
 
 const auth = useAuth();
-
-const connection = computed(() => {
-  if (!auth.value.profile || !details.value || !profile.value) return null;
-
-  for (const attendee of details.value.connections) {
-    if (attendee.target_id !== profile.value.user_id) continue;
-    if (attendee.kind === "met") return "met";
-    if (attendee.kind === "interest") return "interest";
-  }
-  return "none";
-});
-
 const text = useI18n();
 
-async function onAdd() {
-  await setInterest(true);
-}
+// const connection = computed(() => {
+//   if (!auth.value.profile || !details.value || !profile.value) return null;
 
-async function onRemove() {
-  await setInterest(false);
-}
+//   for (const attendee of details.value.connections) {
+//     if (attendee.target_id !== profile.value.user_id) continue;
+//     if (attendee.kind === "met") return "met";
+//     if (attendee.kind === "interest") return "interest";
+//   }
+//   return "none";
+// });
 
-async function setInterest(interest: boolean) {
-  if (!profile.value) return;
-  await apiClient.setInterest(profile.value.user_id, interest);
-  fetchAuth();
-  await fetchDetails();
-}
+// async function onAdd() {
+//   await setInterest(true);
+// }
+
+// async function onRemove() {
+//   await setInterest(false);
+// }
+
+// async function setInterest(interest: boolean) {
+//   if (!profile.value) return;
+//   await apiClient.setInterest(profile.value.user_id, interest);
+//   fetchAuth();
+//   await fetchDetails();
+// }
 
 const eventRoute = computed(() => ({
   name: "event",
@@ -66,6 +66,10 @@ const matchRoute = computed(() => ({
   name: "match",
   params: { event_slug: props.event_slug, user_id: props.user_id },
 }));
+
+const match = computed(() =>
+  details.value?.met.find((c) => c.id === parseInt(props.user_id as string)),
+);
 </script>
 
 <template>
@@ -95,11 +99,13 @@ const matchRoute = computed(() => ({
         <p class="eventProfile-bio">{{ profile.bio }}</p>
       </section>
 
+      <MatchDetails v-if="match" :match="match" />
+
       <section class="flow">
         <ProfileAnswers :details="details" :profile="profile" />
       </section>
 
-      <section class="flow">
+      <section class="flow" v-if="!match">
         <h2>{{ text("event_profile.match_title") }}</h2>
         <p>{{ text("event_profile.match_text") }}</p>
         <cluster-layout>

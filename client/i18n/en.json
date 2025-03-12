@@ -15,9 +15,10 @@
     "details_heading": "Event details",
     "targets_heading": "My highlights",
     "targets_text": "These are people we think you should go meet",
-    "no_targets": "Add attendees below to get started",
+    "no_targets": "Your highlights will appear here once we have some",
     "attendees_heading": "Attendees",
     "attendees_text": "Here is everyone attending the event.",
+    "no_attendees_text": "Looks like you're the first to sign up, come back later!",
 
     "register_heading": "Sign up",
     "register_text": "Create an account to register for this event and attend other events at NortHFutures",
@@ -83,6 +84,12 @@
   },
   "match": {
     "title": "Exchange contact details",
-    "text": "You can exchange details with this person to share your email addresses with each other."
+    "text": "You can exchange details with this person to share your email addresses with each other.",
+    "back": "Back to profile"
+  },
+  "match_details": {
+    "match_title": "You've met!",
+    "email_label": "Their email address is:",
+    "download_action": "Add to contacts"
   }
 }

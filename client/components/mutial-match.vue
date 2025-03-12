@@ -47,18 +47,6 @@ const stream = shallowRef<JsonEventSource<ApiUserEventMap>>();
 onMounted(() => {
   stream.value = apiClient.streamUserEvents();
 
-  // stream.value.addEventListener("message", (event) => {
-  //   console.log("message", JSON.parse(event.data));
-  // });
-  // stream.value.addEventListener("join", (event) => {
-  //   const { token } = JSON.parse(event.data);
-  //   console.log("join token=%o", token);
-  //   receivedToken.value = token;
-  // });
-  // stream.value.addEventListener("ping", (event) => {
-  //   console.log("ping", JSON.parse(event.data));
-  // });
-
   stream.value.addJsonListener("join", (payload) => {
     if (!props.token) emitJoin(payload.token);
     otherPerson.value = payload;
@@ -80,7 +68,7 @@ onUnmounted(() => {
 });
 
 async function emitMatch(target: string) {
-  console.log("MATCH", target);
+  await new Promise((r) => setTimeout(r, 2_000));
 
   await apiClient.match(target);
   await apiClient.sendUserEvent(target, {
@@ -136,7 +124,6 @@ async function onCancel() {
   if (!otherPerson.value) return;
   confirmation.value.self = false;
   await emitConfirm(otherPerson.value.token, false);
-  await checkMatch();
 }
 </script>
 
@@ -170,7 +157,7 @@ async function onCancel() {
     </div>
   </switcher-layout>
 
-  <cluster-layout>
+  <cluster-layout v-if="otherUser">
     <button v-if="!confirmation.self" @click="onConfirm">CONFIRM MATCH</button>
     <button v-if="confirmation.self" @click="onCancel">CANCEL MATCH</button>
   </cluster-layout>

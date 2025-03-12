@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted, ref, watchEffect } from "vue";
+import { computed, onMounted, onUnmounted, ref, watchEffect } from "vue";
 import { apiClient, ApiEventDetails, ApiProfile, ApiTaxonomy } from "./api.ts";
 import dev from "./i18n/dev.json" with { type: "json" };
 import en from "./i18n/en.json" with { type: "json" };
@@ -96,4 +96,11 @@ export function parseHashParams(route: { hash?: string }) {
   } catch {
     return null;
   }
+}
+
+export function useInteger(fn: () => string | number) {
+  return computed(() => {
+    const value = fn();
+    return typeof value === "string" ? parseInt(value) : value;
+  });
 }

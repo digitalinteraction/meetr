@@ -25,12 +25,12 @@ import { marked } from "marked";
 import morgan from "morgan";
 import sharp from "sharp";
 import stoppable from "stoppable";
-
+import vCard from "vcards-js";
 import { Sql } from "postgres";
+
 import { appConfig } from "./config.js";
 import { sql } from "./database.js";
 import {
-  consume,
   sanitiseEmailAddress,
   terminator,
   useAuthz,
@@ -179,9 +179,19 @@ const eventDetailRoute = defineRoute({
       `;
     }
 
+    const metIds = connections
+      .filter((c) => c.kind === "met")
+      .map((c) => c.target_id);
+
+    const met = await sql`
+      SELECT id, created, email, avatar_url, name, role, bio, match_token
+      FROM users
+      WHERE id IN ${sql(metIds)}
+    `;
+
     const profile = attendees.find((r) => r.user_id === authz?.userId) ?? null;
 
-    return Response.json({ event, attendees, connections, profile });
+    return Response.json({ event, attendees, connections, profile, met });
   },
 });
 
@@ -641,17 +651,11 @@ const matchRoute = defineRoute({
 
     const body = assertRequestBody(MatchBody, await request.json());
 
-    console.log("match", body);
-
     const target = await getUserByToken(sql, body.token);
     if (!target) throw HTTPError.unauthorized();
 
-    await sql`
-      INSERT INTO connections (user_id, target_id, kind)
-      VALUES 
-        (${authz.userId}, ${target.id}, 'met'),
-        (${target.id}, ${authz.userId}, 'met')
-    `;
+    await createConnection(sql, authz.userId, target.id, "met");
+    await createConnection(sql, target.id, authz.userId, "met");
 
     return new Response("ok");
   },
@@ -746,6 +750,37 @@ const pushUserEventRoute = defineRoute({
   },
 });
 
+const matchVcardRoute = defineRoute({
+  method: "GET",
+  pathname: "/vcard/:token",
+  async handler({ params }) {
+    const user = await getUserByToken(sql, params.token);
+    if (!user) throw HTTPError.notFound();
+
+    const card = vCard();
+    const [first, ...rest] = user.name.split(/\s+/);
+    card.uid = new URL(`user/${params.token}`, appConfig.client.url).toString();
+    card.firstName = first;
+    card.lastName = rest.join(" ");
+    card.email = user.email;
+    card.title = user.role;
+    card.note = "Added through Meetr by Open Lab";
+    card.source = appConfig.client.url.toString();
+
+    if (user.avatar_url) {
+      const img = await fetch(user.avatar_url);
+      const b64 = Buffer.from(await img.arrayBuffer()).toString("base64");
+      card.photo.embedFromString(b64, "image/webp");
+    }
+
+    return new Response(card.getFormattedString(), {
+      headers: {
+        "content-type": "text/vcard",
+      },
+    });
+  },
+});
+
 const routes = [
   indexRoute,
   healthzRoute,
@@ -765,6 +800,7 @@ const routes = [
   resetRoute,
   streamUserEventsRoute,
   pushUserEventRoute,
+  matchVcardRoute,
 ];
 
 export interface ServerOptions {

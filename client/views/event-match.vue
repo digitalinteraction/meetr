@@ -5,7 +5,15 @@ import { useRoute, useRouter } from "vue-router";
 import ApiContent from "../components/api-content.vue";
 import MainLayout from "../components/main-layout.vue";
 import MutialMatch from "../components/mutial-match.vue";
-import { parseHashParams, useAuth, useEventDetails, useI18n } from "../lib.ts";
+import SvgIcon from "../components/svg-icon.vue";
+import {
+  parseHashParams,
+  useAuth,
+  useEventDetails,
+  useI18n,
+  useInteger,
+} from "../lib.ts";
+import PersonRow from "../components/person-row.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
 
@@ -51,30 +59,52 @@ const urlToken = computed(() => {
 
 const matching = ref(false);
 
-const match = computed(() =>
-  details.value?.connections.find(
-    (c) =>
-      c.target_id === parseInt(props.user_id as string) && c.kind === "met",
-  ),
+const userId = useInteger(() => props.user_id);
+
+const attendee = computed(() =>
+  details.value?.attendees.find((a) => userId.value),
 );
+
+const match = computed(() =>
+  details.value?.met.find((c) => c.id === userId.value),
+);
+
+const profileRoute = computed(() => ({
+  name: "profile",
+  params: { event_slug: props.event_slug, user_id: props.user_id },
+}));
 
 async function onMatch() {
   await fetchDetails();
 
-  console.log(details.value?.connections);
-
-  console.log("match", match.value);
-
   matching.value = false;
+
+  router.push(profileRoute.value);
 }
 </script>
 
 <template>
   <MainLayout v-if="details && auth.profile">
     <stack-layout space="s3">
+      <p>
+        <RouterLink :to="profileRoute">
+          <icon-layout space="s-3">
+            <SvgIcon name="left" />
+            <span>{{ text("back") }}</span>
+          </icon-layout>
+        </RouterLink>
+      </p>
+
       <section class="flow">
         <h1>{{ text("title") }}</h1>
         <p>{{ text("text") }}</p>
+
+        <PersonRow
+          v-if="attendee"
+          :avatar="attendee.avatar_url"
+          :title="attendee.name"
+          :subtitle="attendee.role"
+        />
       </section>
 
       <section class="flow" v-if="!match && !matching">
@@ -93,11 +123,6 @@ async function onMatch() {
         v-model:active="matching"
         @match="onMatch"
       />
-
-      <section class="flow" v-if="match">
-        <h2>ITS A MATCH</h2>
-        <pre>{{ match }}</pre>
-      </section>
     </stack-layout>
   </MainLayout>
 </template>
