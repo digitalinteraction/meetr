@@ -62,7 +62,7 @@ const matching = ref(false);
 const userId = useInteger(() => props.user_id);
 
 const attendee = computed(() =>
-  details.value?.attendees.find((a) => userId.value),
+  details.value?.attendees.find((a) => a.user_id == userId.value),
 );
 
 const match = computed(() =>
