@@ -6,6 +6,7 @@
 
 - I manually set `nginx.ingress.kubernetes.io/proxy-body-size: 10m` on the Switchboard ingress.
   Plus on the container ingress too.
+- The nginx.conf needs to be added to the container
 
 **important** — move to non-local `qrcodejs` dependency
 
@@ -28,7 +29,7 @@
   {
     "type": "label",
     "taxonomy_id": 2,
-    "multiple": false,
+    "multiple": true,
     "id": "themes",
     "label": "Themes"
   }

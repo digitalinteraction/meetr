@@ -75,7 +75,7 @@ const match = computed(() =>
 <template>
   <MainLayout v-if="auth.profile && profile && details">
     <stack-layout space="s3">
-      <p>
+      <p class="backButton">
         <RouterLink :to="eventRoute">
           <icon-layout space="s-3">
             <SvgIcon name="left" />
@@ -83,21 +83,22 @@ const match = computed(() =>
           </icon-layout>
         </RouterLink>
       </p>
-      <center-layout max="360px">
-        <frame-layout ratio="1:1">
-          <img
-            class="eventProfile-avatar"
-            :src="profile.avatar_url ?? FALLBACK_AVATAR"
-            :alt="altText"
-          />
-        </frame-layout>
-      </center-layout>
-
-      <section class="flow">
-        <h1 class="eventProfile-name">{{ profile.name }}</h1>
-        <p class="eventProfile-role">{{ profile.role }}</p>
-        <p class="eventProfile-bio">{{ profile.bio }}</p>
-      </section>
+      <sidebar-layout sideWidth="150px" contentMin="66.6%">
+        <center-layout max="150px">
+          <frame-layout ratio="1:1">
+            <img
+              class="eventProfile-avatar"
+              :src="profile.avatar_url ?? FALLBACK_AVATAR"
+              :alt="altText"
+            />
+          </frame-layout>
+        </center-layout>
+        <section class="flow">
+          <h1 class="eventProfile-name">{{ profile.name }}</h1>
+          <p class="eventProfile-role">{{ profile.role }}</p>
+          <p class="eventProfile-bio">{{ profile.bio }}</p>
+        </section>
+      </sidebar-layout>
 
       <MatchDetails v-if="match" :match="match" />
 

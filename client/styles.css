@@ -166,3 +166,13 @@ hr {
   margin: var(--s1) 0 0;
   border-top: var(--border-thin) solid var(--border);
 }
+
+.backButton {
+  /* margin-top: -1rem; */
+  position: relative;
+  top: -1.5rem;
+  margin-bottom: -3rem;
+}
+.backButton a {
+  color: var(--color);
+}

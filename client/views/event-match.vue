@@ -86,7 +86,7 @@ async function onMatch() {
 <template>
   <MainLayout v-if="details && auth.profile">
     <stack-layout space="s3">
-      <p>
+      <p class="backButton">
         <RouterLink :to="profileRoute">
           <icon-layout space="s-3">
             <SvgIcon name="left" />
