@@ -34,7 +34,8 @@
   },
   "event_register": {
     "title": "Register",
-    "text": "A short description about this app, the context it fits into, what data is collected and why. … Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "
+    "text": "A short description about this app, the context it fits into, what data is collected and why. … Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ",
+    "consent": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health innovation space across the North East and North Cumbria. You’re always in control—choose who to connect with and manage your own data. By using this tool, and from a user research side of things, you agree that we may ask for your feedback to improve its value, user experience, and the opportunities it creates. Your insights help us shape a better, more useful platform."
   },
   "create_account": {
     "title": "Create an account",

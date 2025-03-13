@@ -14,25 +14,31 @@ const altText = computed(() => `Headshot of ${props.title}`);
 
 <template>
   <div class="personRow" :data-inverse="inverse || undefined">
-    <cluster-layout align="center" space="s-1">
-      <slot name="before"></slot>
-      <img
-        class="personRow-avatar"
-        :src="avatar ?? FALLBACK_AVATAR"
-        width="48"
-        height="48"
-        :alt="altText"
-      />
-      <stack-layout space="0">
-        <span class="personRow-title">{{ title }}</span>
-        <span class="personRow-subtitle">{{ subtitle }}</span>
-      </stack-layout>
-      <slot name="after"></slot>
-    </cluster-layout>
+    <slot name="before"></slot>
+    <img
+      class="personRow-avatar"
+      :src="avatar ?? FALLBACK_AVATAR"
+      width="48"
+      height="48"
+      :alt="altText"
+    />
+    <stack-layout space="0">
+      <span class="personRow-title">{{ title }}</span>
+      <span class="personRow-subtitle">{{ subtitle }}</span>
+    </stack-layout>
+    <slot name="after"></slot>
   </div>
 </template>
 
 <style>
+.personRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.personRow .icon {
+  flex-shrink: 0;
+}
 .personRow[data-inverse] > cluster-layout {
   flex-direction: row-reverse;
 }

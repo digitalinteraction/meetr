@@ -34,5 +34,17 @@ const homeRoute = { name: "home" };
       <slot></slot>
     </center-layout>
   </main>
-  <footer>Made by <a href="https://openlab.ncl.ac.uk">Open Lab</a></footer>
+  <footer>
+    <cluster-layout space="s-1" align="center" justify="center">
+      <span>
+        Made by <a href="https://openlab.ncl.ac.uk">Open Lab</a> for
+      </span>
+      <a href="https://northfutures.org">
+        <picture>
+          <source media="prefers-color-scheme: dark" src="/nf-logo-light.png" />
+          <img height="24" src="/nf-logo-dark.png" />
+        </picture>
+      </a>
+    </cluster-layout>
+  </footer>
 </template>

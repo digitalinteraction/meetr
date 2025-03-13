@@ -97,6 +97,14 @@ const match = computed(() =>
           <h1 class="eventProfile-name">{{ profile.name }}</h1>
           <p class="eventProfile-role">{{ profile.role }}</p>
           <p class="eventProfile-bio">{{ profile.bio }}</p>
+          <cluster-layout>
+            <RouterLink :to="matchRoute" class="button">
+              <icon-layout>
+                <SvgIcon name="share" />
+                {{ text("event_profile.match_action") }}
+              </icon-layout>
+            </RouterLink>
+          </cluster-layout>
         </section>
       </sidebar-layout>
 

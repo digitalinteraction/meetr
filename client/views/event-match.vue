@@ -112,7 +112,9 @@ async function onMatch() {
       </section>
 
       <section v-if="!match && !matching && qr">
-        <img :src="qr" />
+        <frame-layout ratio="1:1" class="qrFrame">
+          <img :src="qr" />
+        </frame-layout>
       </section>
 
       <MutialMatch
@@ -126,3 +128,13 @@ async function onMatch() {
     </stack-layout>
   </MainLayout>
 </template>
+
+<style>
+@media (prefers-color-scheme: dark) {
+  .qrFrame {
+    margin: calc(var(--s2) * -1);
+    padding: var(--s2);
+    background: white;
+  }
+}
+</style>
