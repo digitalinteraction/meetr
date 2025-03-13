@@ -147,7 +147,6 @@ async function onCancel() {
         :avatar="otherUser.avatar_url"
         :title="otherUser.name"
         :subtitle="otherUser.role"
-        inverse
       >
         <template #before>
           <SimpleIcon v-if="confirmation.other" name="heart" label="matched" />

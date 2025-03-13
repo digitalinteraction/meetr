@@ -176,3 +176,7 @@ hr {
 .backButton a {
   color: var(--color);
 }
+
+img.rounded {
+  border-radius: 999999px;
+}

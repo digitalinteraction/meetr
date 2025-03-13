@@ -23,7 +23,16 @@ const homeRoute = { name: "home" };
       <nav>
         <cluster-layout>
           <RouterLink :to="homeRoute" v-if="auth.profile">
-            My profile
+            <cluster-layout space="s-3" align="center">
+              <img
+                v-if="auth.profile.user.avatar_url"
+                :src="auth.profile.user.avatar_url"
+                width="24"
+                height="24"
+                class="rounded"
+              />
+              <span>My profile</span>
+            </cluster-layout>
           </RouterLink>
         </cluster-layout>
       </nav>

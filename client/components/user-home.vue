@@ -3,6 +3,7 @@ import { apiClient, ApiEvent } from "../api.js";
 import ApiContent from "../components/api-content.vue";
 import SvgIcon from "../components/svg-icon.vue";
 import { fetchAuth, useAuth, useI18n } from "../lib.js";
+import EventRow from "./event-row.vue";
 import PersonRow from "./person-row.vue";
 
 const text = useI18n();
@@ -36,21 +37,16 @@ async function onLogout() {
     </section>
 
     <section class="flow">
-      <ApiContent slug="about" />
+      <stack-layout space="s-2">
+        <h2>{{ text("home.events_heading") }}</h2>
+        <stack-layout space="s0">
+          <EventRow v-for="event in auth.profile?.events" :event="event" />
+        </stack-layout>
+      </stack-layout>
     </section>
 
     <section class="flow">
-      <h2>{{ text("home.events_heading") }}</h2>
-      <ul>
-        <li v-for="event in auth.profile?.events">
-          <RouterLink :to="eventRoute(event)">
-            <icon-layout>
-              {{ event.name }}
-              <SvgIcon name="right" />
-            </icon-layout>
-          </RouterLink>
-        </li>
-      </ul>
+      <ApiContent slug="about" />
     </section>
 
     <section>
