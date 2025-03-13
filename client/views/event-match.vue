@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import QrCode from "qrcodejs";
-import { computed, ref } from "vue";
+import { computed, ref, watchEffect } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ApiContent from "../components/api-content.vue";
 import MainLayout from "../components/main-layout.vue";
 import MutialMatch from "../components/mutial-match.vue";
+import PersonRow from "../components/person-row.vue";
 import SvgIcon from "../components/svg-icon.vue";
 import {
   parseHashParams,
@@ -13,7 +14,6 @@ import {
   useI18n,
   useInteger,
 } from "../lib.ts";
-import PersonRow from "../components/person-row.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
 
@@ -52,6 +52,17 @@ const qr = computed(() => {
 
 const auth = useAuth();
 const route = useRoute();
+
+watchEffect(() => {
+  if (auth.value.loaded && !auth.value.profile) {
+    router.push({
+      name: "login",
+      query: {
+        redirect: route.fullPath,
+      },
+    });
+  }
+});
 
 const urlToken = computed(() => {
   return parseHashParams(route)?.get("token") ?? undefined;

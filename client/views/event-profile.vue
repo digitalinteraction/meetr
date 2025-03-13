@@ -97,7 +97,7 @@ const match = computed(() =>
           <h1 class="eventProfile-name">{{ profile.name }}</h1>
           <p class="eventProfile-role">{{ profile.role }}</p>
           <p class="eventProfile-bio">{{ profile.bio }}</p>
-          <cluster-layout>
+          <cluster-layout v-if="!match">
             <RouterLink :to="matchRoute" class="button">
               <icon-layout>
                 <SvgIcon name="share" />
