@@ -50,21 +50,39 @@ function onReset(e: Event) {
       <span class="field-label">
         {{ text("create_account.name_label") }}
       </span>
-      <input type="text" name="name" id="fullName" required />
+      <input
+        type="text"
+        name="name"
+        id="fullName"
+        required
+        autocomplete="name"
+      />
     </label>
 
     <label for="emailAddress" class="field">
       <span class="field-label">
         {{ text("create_account.email_label") }}
       </span>
-      <input type="email" name="email" id="emailAddress" required />
+      <input
+        type="email"
+        name="email"
+        id="emailAddress"
+        required
+        autocomplete="email"
+      />
     </label>
 
     <label for="password" class="field">
       <span class="field-label">
         {{ text("create_account.password_label") }}
       </span>
-      <input type="password" name="password" id="password" required />
+      <input
+        type="password"
+        name="password"
+        id="password"
+        required
+        autocomplete="new-password"
+      />
     </label>
 
     <label for="profilePic" class="field">
@@ -77,6 +95,7 @@ function onReset(e: Event) {
         name="avatar"
         id="profilePic"
         captue="user"
+        autocomplete="photo"
         required
       />
     </label>
@@ -95,6 +114,13 @@ function onReset(e: Event) {
       <textarea name="bio" id="biography" cols="5" required></textarea>
     </label>
 
+    <p class="consentText">{{ text("create_account.consent_text") }}</p>
+
+    <label class="checkbox" for="consent">
+      <input type="checkbox" id="consent" name="consent" required />
+      <span>{{ text("create_account.consent_action") }}</span>
+    </label>
+
     <cluster-layout space="s-1">
       <button type="submit" :disabled="isDisabled">
         <cluster-layout align="center" space="s-2">
@@ -108,3 +134,11 @@ function onReset(e: Event) {
     </cluster-layout>
   </form>
 </template>
+
+<style>
+.consentText {
+  font-size: 0.8rem;
+  margin-block-start: var(--s0);
+  margin-block-end: calc(var(--s-2) * -1);
+}
+</style>

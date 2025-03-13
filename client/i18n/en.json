@@ -29,13 +29,12 @@
     "login_action": "Log in",
 
     "attend_heading": "Attend event",
-    "attend_text": "Add this event to your schedule and let the organisers know you are attending.",
+    "attend_text": "Add this event to your schedule and find people to meet at the event.",
     "attend_action": "Register for event"
   },
   "event_register": {
     "title": "Register",
-    "text": "A short description about this app, the context it fits into, what data is collected and why. … Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ",
-    "consent": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health innovation space across the North East and North Cumbria. You’re always in control—choose who to connect with and manage your own data. By using this tool, and from a user research side of things, you agree that we may ask for your feedback to improve its value, user experience, and the opportunities it creates. Your insights help us shape a better, more useful platform."
+    "text": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health innovation space across the North East and North Cumbria."
   },
   "create_account": {
     "title": "Create an account",
@@ -47,10 +46,13 @@
     "submit_action": "Create account",
     "role_label": "Job title",
     "bio_label": "Short biography",
-    "reset_action": "Reset"
+    "reset_action": "Reset",
+
+    "consent_text": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health innovation space across the North East and North Cumbria. You're always in control—choose who to connect with and manage your own data. By using this tool, and from a user research side of things, you agree that we may ask for your feedback to improve its value, user experience, and the opportunities it creates. Your insights help us shape a better, more useful platform.",
+    "consent_action": "I agree and consent"
   },
   "attend_event": {
-    "text": "Fill out these questions to set up your profile for this event and help the organiser",
+    "text": "Fill out these questions to set up your profile for this event and help find people to meet.",
     "submit_action": "Submit"
   },
   "event_profile": {
