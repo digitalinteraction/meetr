@@ -5,7 +5,7 @@ import { FALLBACK_AVATAR } from "../lib.ts";
 const props = defineProps<{
   avatar?: string | null;
   title: string;
-  subtitle: string;
+  subtitle: string | string[];
 }>();
 
 const altText = computed(() => `Headshot of ${props.title}`);
@@ -23,7 +23,18 @@ const altText = computed(() => `Headshot of ${props.title}`);
     />
     <stack-layout space="0">
       <span class="personRow-title">{{ title }}</span>
-      <span class="personRow-subtitle">{{ subtitle }}</span>
+      <span class="personRow-subtitle">
+        <template v-if="Array.isArray(subtitle)">
+          <cluster-layout space="s-1">
+            <span class="inlineLabel" v-for="value in subtitle">{{
+              value
+            }}</span>
+          </cluster-layout>
+        </template>
+        <template v-else>
+          {{ subtitle }}
+        </template>
+      </span>
     </stack-layout>
     <slot name="after"></slot>
   </div>

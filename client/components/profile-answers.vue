@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 import { ApiEventAttendee, ApiEventDetails } from "../api.ts";
-import { useTaxonomies } from "../lib.ts";
+import { getLabel } from "../lib.ts";
 
 const props = defineProps<{
   details: ApiEventDetails;
@@ -15,16 +15,6 @@ const questions = computed(() => {
     .map((name) => props.details.event.questions.find((q) => q.id === name)!)
     .filter((q) => q);
 });
-
-const taxonomies = useTaxonomies();
-
-function getLabel(taxonomy: number, label: number) {
-  return (
-    taxonomies.value
-      ?.find((t) => t.id === taxonomy)
-      ?.labels.find((l) => l.id === label) ?? null
-  );
-}
 </script>
 
 <template>

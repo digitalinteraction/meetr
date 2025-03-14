@@ -64,6 +64,14 @@ export function useTaxonomies() {
   return taxonomies;
 }
 
+export function getLabel(taxonomy: number, label: number) {
+  return (
+    taxonomies.value
+      ?.find((t) => t.id === taxonomy)
+      ?.labels.find((l) => l.id === label) ?? null
+  );
+}
+
 export const FALLBACK_AVATAR = "#";
 
 export function usePeriodic(interval: number, block: () => any) {
