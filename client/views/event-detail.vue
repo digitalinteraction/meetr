@@ -54,6 +54,10 @@ function match(details: ApiEventDetails, profile: ApiEventAttendee) {
   });
 }
 
+function byAttendeeName(a: ApiEventAttendee, b: ApiEventAttendee) {
+  return a.name.localeCompare(b.name);
+}
+
 const people = computed(() => {
   let everyone: ApiEventAttendee[] = [];
   let targets: ApiEventAttendee[] = [];
@@ -62,24 +66,6 @@ const people = computed(() => {
   if (!details.value) {
     return { everyone, targets, met };
   }
-
-  // const interest = new Set(
-  //   details.value.connections
-  //     .filter((c) => c.kind === "interest")
-  //     .map((c) => c.target_id),
-  // );
-
-  // for (const attendee of details.value.attendees) {
-  //   if (attendee.user_id === auth.value?.profile?.user.id) continue;
-
-  //   everyone.push(attendee);
-
-  //   if (interest.has(attendee.user_id)) {
-  //     interested.push(attendee);
-  //   } else {
-  //     uninterested.push(attendee);
-  //   }
-  // }
 
   const metList = new Set(
     details.value.connections
@@ -98,6 +84,10 @@ const people = computed(() => {
   everyone = details.value.attendees.filter(
     (a) => !metList.has(a.user_id) && !targetList.has(a.user_id),
   );
+
+  everyone.sort(byAttendeeName);
+  targets.sort(byAttendeeName);
+  met.sort(byAttendeeName);
 
   return { everyone, targets, met };
 });
