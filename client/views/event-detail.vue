@@ -55,37 +55,31 @@ function match(details: ApiEventDetails, profile: ApiEventAttendee) {
 }
 
 const people = computed(() => {
-  const everyone: ApiEventAttendee[] = [];
-  const interested: ApiEventAttendee[] = [];
-  const uninterested: ApiEventAttendee[] = [];
+  let everyone: ApiEventAttendee[] = [];
   let targets: ApiEventAttendee[] = [];
   let met: ApiEventAttendee[] = [];
 
   if (!details.value) {
-    return { everyone, interested, uninterested, targets, met };
+    return { everyone, targets, met };
   }
 
-  const interest = new Set(
-    details.value.connections
-      .filter((c) => c.kind === "interest")
-      .map((c) => c.target_id),
-  );
+  // const interest = new Set(
+  //   details.value.connections
+  //     .filter((c) => c.kind === "interest")
+  //     .map((c) => c.target_id),
+  // );
 
-  for (const attendee of details.value.attendees) {
-    if (attendee.user_id === auth.value?.profile?.user.id) continue;
+  // for (const attendee of details.value.attendees) {
+  //   if (attendee.user_id === auth.value?.profile?.user.id) continue;
 
-    everyone.push(attendee);
+  //   everyone.push(attendee);
 
-    if (interest.has(attendee.user_id)) {
-      interested.push(attendee);
-    } else {
-      uninterested.push(attendee);
-    }
-  }
-
-  targets = details.value.attendees.filter((profile) =>
-    match(details.value!, profile),
-  );
+  //   if (interest.has(attendee.user_id)) {
+  //     interested.push(attendee);
+  //   } else {
+  //     uninterested.push(attendee);
+  //   }
+  // }
 
   const metList = new Set(
     details.value.connections
@@ -95,7 +89,17 @@ const people = computed(() => {
 
   met = details.value.attendees.filter((a) => metList.has(a.user_id));
 
-  return { everyone, interested, uninterested, targets, met };
+  targets = details.value.attendees
+    .filter((profile) => !metList.has(profile.user_id))
+    .filter((profile) => match(details.value!, profile));
+
+  const targetList = new Set(targets.map((t) => t.user_id));
+
+  everyone = details.value.attendees.filter(
+    (a) => !metList.has(a.user_id) && !targetList.has(a.user_id),
+  );
+
+  return { everyone, targets, met };
 });
 
 function profileRoute(attendee: ApiEventAttendee) {

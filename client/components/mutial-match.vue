@@ -18,6 +18,7 @@ import {
 import { useI18n, usePeriodic } from "../lib.ts";
 import PersonRow from "./person-row.vue";
 import SimpleIcon from "./simple-icon.vue";
+import LoadingSpinner from "./loading-spinner.vue";
 
 const props = defineProps<{
   details: ApiEventDetails;
@@ -191,17 +192,21 @@ const text = useI18n("mutual_match");
       </div>
     </switcher-layout>
 
-    <p v-if="confirmation.self && confirmation.other">
-      {{ text("confirming") }}
-    </p>
-
-    <cluster-layout v-if="otherUser">
+    <cluster-layout v-if="otherUser" align="center">
       <button v-if="!confirmation.self" @click="onConfirm">
         {{ text("match_action") }}
       </button>
       <button v-if="confirmation.self" @click="onCancel">
         {{ text("cancel_action") }}
       </button>
+
+      <cluster-layout
+        space="s-2"
+        v-if="confirmation.self && confirmation.other"
+      >
+        <LoadingSpinner />
+        <span>{{ text("confirming") }}</span>
+      </cluster-layout>
     </cluster-layout>
   </stack-layout>
 </template>
