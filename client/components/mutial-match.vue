@@ -5,6 +5,7 @@ import {
   onUnmounted,
   ref,
   shallowRef,
+  useTemplateRef,
   watchEffect,
 } from "vue";
 import {
@@ -14,7 +15,7 @@ import {
   ApiUserEventMap,
   JsonEventSource,
 } from "../api.ts";
-import { usePeriodic } from "../lib.ts";
+import { useI18n, usePeriodic } from "../lib.ts";
 import PersonRow from "./person-row.vue";
 import SimpleIcon from "./simple-icon.vue";
 
@@ -70,6 +71,8 @@ onUnmounted(() => {
 async function emitMatch(target: string) {
   await new Promise((r) => setTimeout(r, 2_000));
 
+  if (!confirmation.value.self || !confirmation.value.other) return;
+
   await apiClient.match(target);
   await apiClient.sendUserEvent(target, {
     kind: "match",
@@ -113,53 +116,94 @@ const confirmation = ref({
   other: false,
 });
 
-async function onConfirm() {
+async function confirm(value: boolean) {
   if (!otherPerson.value) return;
-  confirmation.value.self = true;
-  await emitConfirm(otherPerson.value.token, true);
-  await checkMatch();
+  confirmation.value.self = value;
+  await emitConfirm(otherPerson.value.token, value);
+  if (value) await checkMatch();
+}
+
+async function onConfirm() {
+  await confirm(true);
 }
 
 async function onCancel() {
-  if (!otherPerson.value) return;
-  confirmation.value.self = false;
-  await emitConfirm(otherPerson.value.token, false);
+  await confirm(false);
 }
+
+async function onToggle() {
+  await confirm(!confirmation.value.self);
+}
+
+const otherPersonClasses = ref();
+
+async function onWobble() {
+  if (otherPersonClasses.value) return;
+  otherPersonClasses.value = "wobble";
+  await new Promise((r) => setTimeout(r, 500));
+  otherPersonClasses.value = undefined;
+}
+
+const text = useI18n("mutual_match");
 </script>
 
 <template>
-  <switcher-layout justify="space-between" limit="2" v-if="otherUser">
-    <div class="matchBox" :data-matched="confirmation.self || undefined">
-      <PersonRow
-        :avatar="profile.user.avatar_url"
-        :title="profile.user.name"
-        :subtitle="profile.user.role"
+  <stack-layout space="s1">
+    <p>{{ text("text") }}</p>
+    <switcher-layout justify="space-between" limit="2" v-if="otherUser">
+      <div
+        class="matchBox"
+        :data-matched="confirmation.self || undefined"
+        @click="onToggle"
       >
-        <template #before>
-          <SimpleIcon v-if="confirmation.self" name="heart" label="matched" />
-          <SimpleIcon v-else name="cancel" label="not matched" />
-        </template>
-      </PersonRow>
-    </div>
+        <PersonRow
+          :avatar="profile.user.avatar_url"
+          :title="profile.user.name"
+          :subtitle="profile.user.role"
+        >
+          <template #before>
+            <SimpleIcon v-if="confirmation.self" name="heart" label="matched" />
+            <SimpleIcon v-else name="cancel" label="not matched" />
+          </template>
+        </PersonRow>
+      </div>
 
-    <div class="matchBox" :data-matched="confirmation.other || undefined">
-      <PersonRow
-        :avatar="otherUser.avatar_url"
-        :title="otherUser.name"
-        :subtitle="otherUser.role"
+      <div
+        class="matchBox"
+        :data-matched="confirmation.other || undefined"
+        @click="onWobble"
+        :class="otherPersonClasses"
       >
-        <template #before>
-          <SimpleIcon v-if="confirmation.other" name="heart" label="matched" />
-          <SimpleIcon v-else name="cancel" label="not matched" />
-        </template>
-      </PersonRow>
-    </div>
-  </switcher-layout>
+        <PersonRow
+          :avatar="otherUser.avatar_url"
+          :title="otherUser.name"
+          :subtitle="otherUser.role"
+        >
+          <template #before>
+            <SimpleIcon
+              v-if="confirmation.other"
+              name="heart"
+              label="matched"
+            />
+            <SimpleIcon v-else name="cancel" label="not matched" />
+          </template>
+        </PersonRow>
+      </div>
+    </switcher-layout>
 
-  <cluster-layout v-if="otherUser">
-    <button v-if="!confirmation.self" @click="onConfirm">CONFIRM MATCH</button>
-    <button v-if="confirmation.self" @click="onCancel">CANCEL MATCH</button>
-  </cluster-layout>
+    <p v-if="confirmation.self && confirmation.other">
+      {{ text("confirming") }}
+    </p>
+
+    <cluster-layout v-if="otherUser">
+      <button v-if="!confirmation.self" @click="onConfirm">
+        {{ text("match_action") }}
+      </button>
+      <button v-if="confirmation.self" @click="onCancel">
+        {{ text("cancel_action") }}
+      </button>
+    </cluster-layout>
+  </stack-layout>
 </template>
 
 <style>
@@ -170,6 +214,7 @@ async function onCancel() {
   color: white !important;
   --color: white;
   transition: background-color 300ms ease;
+  cursor: pointer;
 }
 .matchBox[data-matched] {
   background-color: green;
@@ -177,8 +222,11 @@ async function onCancel() {
   --color: white;
 }
 .matchBox svg {
-  animation: grow-shrink 500ms ease-in-out;
+  animation: grow-shrink 800ms ease-in-out;
   z-index: 1;
+}
+.matchBox.wobble {
+  animation: wobble 120ms linear infinite;
 }
 @keyframes grow-shrink {
   0% {
@@ -189,6 +237,15 @@ async function onCancel() {
   }
   100% {
     transform: scale(1);
+  }
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: translate(-3px);
+  }
+  50% {
+    transform: translateX(3px);
   }
 }
 </style>

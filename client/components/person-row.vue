@@ -61,7 +61,7 @@ a:has(.personRow) {
   font-size: 1.4em;
   font-weight: bold;
   color: var(--color);
-  line-height: 1;
+  line-height: 1.2;
 }
 .personRow stack-layout {
   align-items: flex-start;

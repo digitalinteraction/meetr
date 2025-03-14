@@ -98,5 +98,11 @@
     "match_title": "You've met!",
     "email_label": "Their email address is:",
     "download_action": "Add to contacts"
+  },
+  "mutual_match": {
+    "text": "You both need to confirm below to complete the exchange.",
+    "match_action": "Confirm meeting",
+    "cancel_action": "Cancel meeting",
+    "confirming": "Confirming..."
   }
 }
