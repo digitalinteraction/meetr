@@ -50,7 +50,10 @@ const homeRoute = { name: "home" };
       </span>
       <a href="https://northfutures.org">
         <picture>
-          <source media="prefers-color-scheme: dark" src="/nf-logo-light.png" />
+          <source
+            media="(prefers-color-scheme: dark)"
+            srcset="/nf-logo-light.png"
+          />
           <img height="24" src="/nf-logo-dark.png" />
         </picture>
       </a>
