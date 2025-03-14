@@ -50,7 +50,7 @@ function onSubmit(e: Event) {
       />
     </template>
     <cluster-layout space="s-1">
-      <button type="submit">
+      <button type="submit" :disabled="disabled">
         <cluster-layout align="center" space="s-2">
           <LoadingSpinner v-if="disabled" />
           {{ submitLabel }}
