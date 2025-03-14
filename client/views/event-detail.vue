@@ -58,9 +58,12 @@ const people = computed(() => {
   const everyone: ApiEventAttendee[] = [];
   const interested: ApiEventAttendee[] = [];
   const uninterested: ApiEventAttendee[] = [];
-  let highlights: ApiEventAttendee[] = [];
+  let targets: ApiEventAttendee[] = [];
+  let met: ApiEventAttendee[] = [];
 
-  if (!details.value) return { everyone, interested, uninterested, highlights };
+  if (!details.value) {
+    return { everyone, interested, uninterested, targets, met };
+  }
 
   const interest = new Set(
     details.value.connections
@@ -80,11 +83,19 @@ const people = computed(() => {
     }
   }
 
-  highlights = details.value.attendees.filter((profile) =>
+  targets = details.value.attendees.filter((profile) =>
     match(details.value!, profile),
   );
 
-  return { everyone, interested, uninterested, highlights };
+  const metList = new Set(
+    details.value.connections
+      .filter((c) => c.kind === "met")
+      .map((c) => c.target_id),
+  );
+
+  met = details.value.attendees.filter((a) => metList.has(a.user_id));
+
+  return { everyone, interested, uninterested, targets, met };
 });
 
 function profileRoute(attendee: ApiEventAttendee) {
@@ -139,17 +150,31 @@ const loginRoute = computed(() => ({
       </template>
 
       <template v-else-if="auth.profile && isAttending">
+        <section class="flow" v-if="people.met.length > 0">
+          <h2>{{ text("event_detail.met_heading") }}</h2>
+          <p>{{ text("event_detail.met_text") }}</p>
+
+          <stack-layout>
+            <ProfileRow
+              v-for="person in people.met"
+              :profile="person"
+              :event="details.event"
+              :to="profileRoute(person)"
+            />
+          </stack-layout>
+        </section>
+
         <section class="flow">
           <h2>{{ text("event_detail.targets_heading") }}</h2>
           <p>{{ text("event_detail.targets_text") }}</p>
 
-          <blockquote v-if="people.highlights.length === 0">
+          <blockquote v-if="people.targets.length === 0">
             {{ text("event_detail.no_targets") }}
           </blockquote>
 
           <stack-layout>
             <ProfileRow
-              v-for="person in people.highlights"
+              v-for="person in people.targets"
               :profile="person"
               :event="details.event"
               :to="profileRoute(person)"
@@ -161,7 +186,7 @@ const loginRoute = computed(() => ({
           <h2>{{ text("event_detail.attendees_heading") }}</h2>
           <p>{{ text("event_detail.attendees_text") }}</p>
 
-          <blockquote v-if="people.highlights.length === 0">
+          <blockquote v-if="people.targets.length === 0">
             {{ text("event_detail.no_attendees_text") }}
           </blockquote>
 

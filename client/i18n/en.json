@@ -16,9 +16,13 @@
     "targets_heading": "My highlights",
     "targets_text": "These are people we think you should go meet",
     "no_targets": "Your highlights will appear here once we have some",
+
     "attendees_heading": "Attendees",
     "attendees_text": "Here is everyone attending the event.",
     "no_attendees_text": "Looks like you're the first to sign up, come back later!",
+
+    "met_heading": "Met",
+    "met_text": "These are the people you've met through Meetr",
 
     "register_heading": "Sign up",
     "register_text": "Create an account to register for this event and attend other events at NortHFutures",
