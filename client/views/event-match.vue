@@ -122,8 +122,8 @@ async function onMatch() {
         <ApiContent slug="match" />
       </section>
 
-      <section v-if="!match && !matching && qr">
-        <frame-layout ratio="1:1" class="qrFrame">
+      <section v-if="!match && !matching && qr" class="qrCode">
+        <frame-layout ratio="1:1">
           <img :src="qr" />
         </frame-layout>
       </section>
@@ -142,8 +142,7 @@ async function onMatch() {
 
 <style>
 @media (prefers-color-scheme: dark) {
-  .qrFrame {
-    margin: calc(var(--s2) * -1);
+  .qrCode {
     padding: var(--s2);
     background: white;
   }
