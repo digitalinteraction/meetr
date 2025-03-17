@@ -13,12 +13,12 @@
   },
   "event_detail": {
     "details_heading": "Event details",
-    "targets_heading": "My highlights",
-    "targets_text": "These are people we think you should go meet",
+    "targets_heading": "People to meet",
+    "targets_text": "Based on your answers, we think you should meet these people",
     "no_targets": "Your highlights will appear here once we have some",
 
-    "attendees_heading": "Attendees",
-    "attendees_text": "Here is everyone attending the event.",
+    "attendees_heading": "Event attendees",
+    "attendees_text": "Here is everyone everyone else attending the event",
     "no_attendees_text": "Looks like you're the first to sign up, come back later!",
 
     "met_heading": "Met",
@@ -33,7 +33,7 @@
     "login_action": "Log in",
 
     "attend_heading": "Attend event",
-    "attend_text": "Add this event to your schedule and find people to meet at the event.",
+    "attend_text": "Add this event to your schedule and find people to meet at the event",
     "attend_action": "Register for event"
   },
   "event_register": {
