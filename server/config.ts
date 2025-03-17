@@ -44,6 +44,13 @@ const AppConfig = config.object({
       fallback: "postgres://user:secret@127.0.0.1:5432/user",
     }),
   }),
+  email: config.object({
+    apiKey: config.string({ variable: "EMAIL_API_TOKEN", fallback: "" }),
+    fromAddress: config.string({
+      variable: "EMAIL_FROM_ADDRESS",
+      fallback: "noreply@openlab.dev",
+    }),
+  }),
   redis: config.object({
     url: config.url({
       variable: "REDIS_URL",

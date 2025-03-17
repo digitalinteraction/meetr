@@ -28,7 +28,7 @@
     "register_text": "Create an account to register for this event and attend other events at NortHFutures",
     "register_action": "Create an account",
 
-    "login_heading": "Sign in",
+    "login_heading": "Log in",
     "login_text": "Sign in with your existing account to register for this event",
     "login_action": "Log in",
 
@@ -37,8 +37,8 @@
     "attend_action": "Register for event"
   },
   "event_register": {
-    "title": "Register",
-    "text": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health innovation space across the North East and North Cumbria."
+    "title": "Registration",
+    "text": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health and care innovation space across the North East and North Cumbria."
   },
   "create_account": {
     "title": "Create an account",
@@ -46,13 +46,14 @@
     "name_label": "Full name",
     "email_label": "Work email address",
     "password_label": "Password",
-    "avatar_label": "Profile picture",
+    "avatar_label": "Face picture",
+    "avatar_hint": "For other attendees to find you",
     "submit_action": "Create account",
     "role_label": "Job title",
     "bio_label": "Short biography",
     "reset_action": "Reset",
 
-    "consent_text": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health innovation space across the North East and North Cumbria. You're always in control—choose who to connect with and manage your own data. By using this tool, and from a user research side of things, you agree that we may ask for your feedback to improve its value, user experience, and the opportunities it creates. Your insights help us shape a better, more useful platform.",
+    "consent_text": "Meetr is a prototype networking tool, by using it you agree to help evaluate this technology. This may also include being asked to provide comments and feedback, which may be anonymously used in our research. Newcastle University is the data controller for this study and any data collected may be shared with researchers within the NortHFutures project (ethics approval ref: 57435/2023). Participation is entirely optional and any account created can be deleted at any time. For any enquiries, please contact openlab-admin@newcastle.ac.uk.",
     "consent_action": "I agree and consent"
   },
   "attend_event": {

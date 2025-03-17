@@ -26,11 +26,13 @@ async function onSubmit(answers: FormSubmission) {
 </script>
 
 <template>
-  <p>{{ text("text") }}</p>
-  <JsonForm
-    :questions="event.questions"
-    @submit="onSubmit"
-    :submit-label="text('submit_action')"
-    :disabled="isDisabled"
-  />
+  <stack-layout>
+    <p>{{ text("text") }}</p>
+    <JsonForm
+      :questions="event.questions"
+      @submit="onSubmit"
+      :submit-label="text('submit_action')"
+      :disabled="isDisabled"
+    />
+  </stack-layout>
 </template>
