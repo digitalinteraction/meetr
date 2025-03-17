@@ -101,7 +101,7 @@
     "download_action": "Add to contacts"
   },
   "mutual_match": {
-    "text": "You both need to confirm below to complete the exchange.",
+    "text": "Confirm below to share details",
     "match_action": "Confirm meeting",
     "cancel_action": "Cancel meeting",
     "confirming": "Confirming..."
