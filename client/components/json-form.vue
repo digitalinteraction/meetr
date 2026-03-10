@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { ApiQuestion } from "../api.ts";
-import { FormSubmission, useTaxonomies } from "../lib.ts";
+import type { ApiQuestion } from "../api.ts";
+import { type FormSubmission, useTaxonomies } from "../lib.ts";
 import LabelQuestion from "./label-question.vue";
 import StringQuestion from "./string-question.vue";
 import LoadingSpinner from "./loading-spinner.vue";

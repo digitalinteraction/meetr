@@ -1,9 +1,9 @@
 import {
   createRouter,
   createWebHistory,
-  RouteLocation,
-  RouteLocationRaw,
-  RouteRecordRaw,
+  type RouteLocation,
+  type RouteLocationRaw,
+  type RouteRecordRaw,
 } from "vue-router";
 
 import AppHome from "./views/app-home.vue";

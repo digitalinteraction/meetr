@@ -1,12 +1,13 @@
 // A place to experiment in the context of the codebase
 
-import http from "node:http";
-
-import express from "express";
-import { defineRoute, RouteDefinition } from "gruber";
-import { ExpressRouter } from "gruber/express-router.js";
-import morgan from "morgan";
-import { ServerSentEventMessage, ServerSentEventStream } from "gruber";
+import {
+  defineRoute,
+  FetchRouter,
+  type RouteDefinition,
+  serveHTTP,
+  type ServerSentEventMessage,
+  ServerSentEventStream,
+} from "gruber";
 
 const methods = [
   "GET",
@@ -146,19 +147,13 @@ export async function echoCommand() {
       defineRoute({
         method,
         pathname: "/session/:session/*",
-        handler: ({ params, request }) => emit(params.session, request),
+        handler: ({ params, request }) =>
+          emit((params as any).session, request),
       }),
     );
   }
 
-  const router = new ExpressRouter({ routes });
-  const app = express()
-    .use(morgan("tiny"))
-    .use(router.middleware())
-    .disable("x-powered-by");
+  const router = new FetchRouter({ routes, log: true });
 
-  const server = http.createServer(app);
-
-  await new Promise<void>((resolve) => server.listen(4000, resolve));
-  console.log("Listening on http://localhost:4000");
+  await serveHTTP({ port: 4000 }, (r) => router.getResponse(r));
 }

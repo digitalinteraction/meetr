@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
+import vue, { type Options as VueOptions } from "@vitejs/plugin-vue";
 
 import pkg from "./package.json" with { type: "json" };
 
@@ -8,7 +8,7 @@ import { allCustomElements as alembicElements } from "@openlab/alembic";
 const customElements = new Set(alembicElements.keys());
 customElements.add("toolbar-layout");
 
-const vueOptions = {
+const vueOptions: VueOptions = {
   template: {
     compilerOptions: { isCustomElement: (tag) => customElements.has(tag) },
   },

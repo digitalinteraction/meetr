@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from "vue";
-import { ApiEventAttendee, ApiEventDetails } from "../api.ts";
+import { type ApiEventAttendee, type ApiEventDetails } from "../api.ts";
 import { getLabel } from "../lib.ts";
 
 const props = defineProps<{

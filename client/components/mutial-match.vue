@@ -10,9 +10,9 @@ import {
 } from "vue";
 import {
   apiClient,
-  ApiEventDetails,
-  ApiProfile,
-  ApiUserEventMap,
+  type ApiEventDetails,
+  type ApiProfile,
+  type ApiUserEventMap,
   JsonEventSource,
 } from "../api.ts";
 import { useI18n, usePeriodic } from "../lib.ts";

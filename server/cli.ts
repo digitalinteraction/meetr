@@ -2,10 +2,10 @@ import process from "node:process";
 
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import { outputConfig } from "./config.js";
-import { runServer } from "./server.js";
-import { runMigrations } from "./database.js";
-import { useTokens } from "./lib/mod.js";
+import { outputConfig } from "./config.ts";
+import { runServer } from "./server.ts";
+import { runMigrations } from "./database.ts";
+import { useTokens } from "./lib/mod.ts";
 import { echoCommand } from "./hack.ts";
 
 const cli = yargs(hideBin(process.argv))

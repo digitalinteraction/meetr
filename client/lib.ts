@@ -1,5 +1,10 @@
 import { computed, onMounted, onUnmounted, ref, watchEffect } from "vue";
-import { apiClient, ApiEventDetails, ApiProfile, ApiTaxonomy } from "./api.ts";
+import {
+  apiClient,
+  type ApiEventDetails,
+  type ApiProfile,
+  type ApiTaxonomy,
+} from "./api.ts";
 import dev from "./i18n/dev.json" with { type: "json" };
 import en from "./i18n/en.json" with { type: "json" };
 

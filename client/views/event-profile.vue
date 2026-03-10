@@ -1,19 +1,12 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 
-import { apiClient } from "../api.ts";
-import {
-  FALLBACK_AVATAR,
-  fetchAuth,
-  useAuth,
-  useEventDetails,
-  useI18n,
-} from "../lib.ts";
+import { FALLBACK_AVATAR, useAuth, useEventDetails, useI18n } from "../lib.ts";
 
 import MainLayout from "../components/main-layout.vue";
+import MatchDetails from "../components/match-details.vue";
 import ProfileAnswers from "../components/profile-answers.vue";
 import SvgIcon from "../components/svg-icon.vue";
-import MatchDetails from "../components/match-details.vue";
 
 const props = defineProps<{ event_slug: string; user_id: string | number }>();
 

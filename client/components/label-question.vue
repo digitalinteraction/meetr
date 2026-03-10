@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from "vue";
-import { ApiLabel, ApiLabelQuestion, ApiTaxonomy } from "../api.ts";
+import type { ApiLabel, ApiLabelQuestion, ApiTaxonomy } from "../api.ts";
 import { useI18n } from "../lib.ts";
 
 const text = useI18n();

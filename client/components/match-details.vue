@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 
-import { apiClient, ApiMetUser } from "../api.ts";
+import { apiClient, type ApiMetUser } from "../api.ts";
 import { useI18n } from "../lib.ts";
 import SvgIcon from "./svg-icon.vue";
 

@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import { ref } from "vue";
+import { useRoute } from "vue-router";
+
 import { apiClient } from "../api.ts";
 import MainLayout from "../components/main-layout.vue";
-import { useI18n } from "../lib.ts";
 import { appConfig } from "../config.ts";
-import { useRoute } from "vue-router";
+import { useI18n } from "../lib.ts";
 
 const text = useI18n("login");
 

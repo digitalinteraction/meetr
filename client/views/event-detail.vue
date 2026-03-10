@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { ApiEventAttendee, ApiEventDetails } from "../api.ts";
+import type { ApiEventAttendee, ApiEventDetails } from "../api.ts";
 import { useAuth, useEventDetails, useI18n, usePeriodic } from "../lib.ts";
 
 import MainLayout from "../components/main-layout.vue";

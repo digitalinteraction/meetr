@@ -1,7 +1,6 @@
 <script lang="ts" setup>
-import { apiClient, ApiEvent } from "../api.js";
+import { apiClient, type ApiEvent } from "../api.js";
 import ApiContent from "../components/api-content.vue";
-import SvgIcon from "../components/svg-icon.vue";
 import { fetchAuth, useAuth, useI18n } from "../lib.js";
 import EventRow from "./event-row.vue";
 import PersonRow from "./person-row.vue";

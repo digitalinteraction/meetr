@@ -1,10 +1,14 @@
 import postgres from "postgres";
-import { appConfig } from "./config.js";
-import { getPostgresMigrator } from "gruber";
+import { appConfig } from "./config.ts";
+import { getPostgresMigrator, loader, type SqlDependency } from "gruber";
 // ...
 
 // Maybe should be a behind a `loader`
-export const sql = postgres(appConfig.postgres.url.toString());
+// export const sql = postgres(appConfig.postgres.url.toString());
+
+export const useDatabase = loader<SqlDependency>(() => {
+  return postgres(appConfig.postgres.url.toString()) as any;
+});
 
 export const directory = new URL("./migrations/", import.meta.url);
 

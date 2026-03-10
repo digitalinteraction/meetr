@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { apiClient, ApiUser } from "../api.ts";
+import { apiClient, type ApiUser } from "../api.ts";
 import { useI18n } from "../lib.ts";
 import LoadingSpinner from "./loading-spinner.vue";
 import ApiContent from "./api-content.vue";

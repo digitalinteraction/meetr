@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import { fetchAuth, useAuth, useEventDetails, useI18n } from "../lib.js";
-
+import { computed } from "vue";
 import { useRouter } from "vue-router";
+
 import AttendEvent from "../components/attend-event.vue";
 import CreateAccount from "../components/create-account.vue";
 import MainLayout from "../components/main-layout.vue";
-import { computed } from "vue";
 import SvgIcon from "../components/svg-icon.vue";
+import { fetchAuth, useAuth, useEventDetails, useI18n } from "../lib.js";
 
 const text = useI18n();
 const auth = useAuth();

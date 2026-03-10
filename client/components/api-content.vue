@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { ref, watchEffect } from "vue";
-import { apiClient } from "../api";
+import { apiClient } from "../api.ts";
 
 const props = defineProps<{ slug: string }>();
 

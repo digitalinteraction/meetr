@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ApiStringQuestion } from "../api.ts";
+import type { ApiStringQuestion } from "../api.ts";
 
 // defineEmits<{
 //   (e: '')

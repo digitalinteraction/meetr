@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from "vue";
-import { ApiEvent } from "../api.ts";
+import type { ApiEvent } from "../api.ts";
 import SimpleIcon from "./simple-icon.vue";
 
 const props = defineProps<{ event: ApiEvent }>();

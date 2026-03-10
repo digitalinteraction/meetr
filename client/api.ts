@@ -1,5 +1,5 @@
-import { appConfig } from "./config.js";
-import { FormSubmission } from "./lib.ts";
+import { appConfig } from "./config.ts";
+import type { FormSubmission } from "./lib.ts";
 
 export interface ApiInfo {
   message: "ok";

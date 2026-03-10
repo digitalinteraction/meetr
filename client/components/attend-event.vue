@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { apiClient, ApiEvent } from "../api.ts";
-import { FormSubmission, useI18n } from "../lib.ts";
+import { apiClient, type ApiEvent } from "../api.ts";
+import { type FormSubmission, useI18n } from "../lib.ts";
 import JsonForm from "./json-form.vue";
 
 const props = defineProps<{ event: ApiEvent }>();

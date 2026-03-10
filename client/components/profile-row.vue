@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import { computed } from "vue";
-import { RouteLocationRaw } from "vue-router";
+import { type RouteLocationRaw } from "vue-router";
 
-import { ApiEvent, ApiEventAttendee } from "../api.ts";
+import { type ApiEvent, type ApiEventAttendee } from "../api.ts";
 import PersonRow from "./person-row.vue";
 import SimpleIcon from "./simple-icon.vue";
 import { getLabel, useTaxonomies } from "../lib.ts";

@@ -1,35 +1,30 @@
-import "gruber/polyfill.js";
-
 import fs from "node:fs/promises";
-import http from "node:http";
 import stream from "node:stream";
 import webStream from "node:stream/web";
 
 import bcrypt from "bcrypt";
-import cors from "cors";
-import express from "express";
 import {
   assertRequestBody,
+  Cors,
   defineRoute,
+  FetchRouter,
   getRequestBody,
   HTTPError,
-  ServerSentEventMessage,
+  serveHTTP,
+  type ServerSentEventMessage,
   ServerSentEventStream,
+  type SqlDependency,
   sseHeaders,
   Structure,
   trimIndentation,
   useRandom,
 } from "gruber";
-import { ExpressRouter } from "gruber/express-router.js";
 import { marked } from "marked";
-import morgan from "morgan";
 import sharp from "sharp";
-import stoppable from "stoppable";
 import vCard from "vcards-js";
-import { Sql } from "postgres";
 
-import { appConfig } from "./config.js";
-import { sql } from "./database.js";
+import { appConfig } from "./config.ts";
+
 import {
   sanitiseEmailAddress,
   terminator,
@@ -39,8 +34,8 @@ import {
   useS3,
   useStore,
   useTokens,
-} from "./lib/mod.js";
-import {
+} from "./lib/mod.ts";
+import type {
   AttendanceRecord,
   ConnectionRecord,
   EventAttendee,
@@ -50,6 +45,7 @@ import {
   UserRecord,
   UserRecordWithPassword,
 } from "./types.ts";
+import { useDatabase } from "./database.ts";
 
 const SALT_ROUNDS = 10;
 
@@ -95,7 +91,7 @@ const contentRoute = defineRoute({
   },
 });
 
-async function getUser(sql: Sql, userId: number) {
+async function getUser(sql: SqlDependency, userId: number) {
   const [user = null] = await sql<UserRecord[]>`
     SELECT id, created, email, avatar_url, name, role, bio, match_token
     FROM users
@@ -104,7 +100,7 @@ async function getUser(sql: Sql, userId: number) {
   return user;
 }
 
-async function getUserByEmail(sql: Sql, email: string) {
+async function getUserByEmail(sql: SqlDependency, email: string) {
   const [user = null] = await sql<UserRecord[]>`
     SELECT id, created, email, avatar_url, name, role, bio
     FROM users
@@ -113,7 +109,7 @@ async function getUserByEmail(sql: Sql, email: string) {
   return user;
 }
 
-async function getUserByToken(sql: Sql, token: string) {
+async function getUserByToken(sql: SqlDependency, token: string) {
   const [user = null] = await sql<UserRecord[]>`
     SELECT id, created, email, avatar_url, name, role, bio
     FROM users
@@ -122,7 +118,7 @@ async function getUserByToken(sql: Sql, token: string) {
   return user;
 }
 
-async function getEventAttendees(sql: Sql, eventId: number) {
+async function getEventAttendees(sql: SqlDependency, eventId: number) {
   return sql<EventAttendee[]>`
     SELECT users.id as user_id, users.name as name, users.role as role, users.avatar_url as avatar_url, users.bio as bio, attendance.answers as answers
     FROM attendance
@@ -141,7 +137,7 @@ async function getEventAttendees(sql: Sql, eventId: number) {
 //   return event;
 // }
 
-async function getEventBySlug(sql: Sql, slug: string) {
+async function getEventBySlug(sql: SqlDependency, slug: string) {
   const [event = null] = await sql<EventRecord[]>`
     SELECT id, created, slug, hero_url, name, location, organiser, content, questions, metadata
     FROM events
@@ -153,7 +149,10 @@ async function getEventBySlug(sql: Sql, slug: string) {
 const eventDetailRoute = defineRoute({
   method: "GET",
   pathname: "/events/:slug",
-  async handler({ params, request }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ params, request, sql }) {
     // Get the event
     const event = await getEventBySlug(sql, params.slug);
     if (!event) throw HTTPError.notFound();
@@ -195,7 +194,7 @@ const eventDetailRoute = defineRoute({
   },
 });
 
-async function getUserEvents(sql: Sql, userId: number) {
+async function getUserEvents(sql: SqlDependency, userId: number) {
   return sql<EventRecord[]>`
     SELECT events.id, events.created, events.slug, events.hero_url, events.name, events.location, events.organiser, events.content, events.questions, events.metadata
     FROM events
@@ -204,7 +203,7 @@ async function getUserEvents(sql: Sql, userId: number) {
   `;
 }
 
-async function getUserConnections(sql: Sql, userId: number) {
+async function getUserConnections(sql: SqlDependency, userId: number) {
   return sql<ConnectionRecord[]>`
     SELECT id, created, user_id, target_id, kind, metadata
     FROM connections
@@ -215,7 +214,10 @@ async function getUserConnections(sql: Sql, userId: number) {
 const meRoute = defineRoute({
   method: "GET",
   pathname: "/users/me",
-  async handler({ request }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, sql }) {
     const authz = await useAuthz().assertUser(request, { scope: "user" });
     const user = await getUser(sql, authz.userId);
 
@@ -230,7 +232,11 @@ const meRoute = defineRoute({
   },
 });
 
-async function clearAttendance(sql: Sql, eventId: number, userId: number) {
+async function clearAttendance(
+  sql: SqlDependency,
+  eventId: number,
+  userId: number,
+) {
   await sql`
     DELETE FROM attendance
     WHERE event_id = ${eventId}
@@ -239,7 +245,7 @@ async function clearAttendance(sql: Sql, eventId: number, userId: number) {
 }
 
 async function createAttendance(
-  sql: Sql,
+  sql: SqlDependency,
   eventId: number,
   userId: number,
   answers: any,
@@ -260,7 +266,10 @@ async function createAttendance(
 //   return
 // }
 
-async function getTaxonomyAndLabels(sql: Sql, taxonomyId: string | number) {
+async function getTaxonomyAndLabels(
+  sql: SqlDependency,
+  taxonomyId: string | number,
+) {
   const id = typeof taxonomyId === "string" ? parseInt(taxonomyId) : taxonomyId;
 
   const [taxonomy = null] = await sql<TaxonomyRecord[]>`
@@ -277,7 +286,10 @@ async function getTaxonomyAndLabels(sql: Sql, taxonomyId: string | number) {
   return Object.assign(taxonomy, { labels });
 }
 
-async function getEventQuestionStructure(sql: Sql, event: EventRecord) {
+async function getEventQuestionStructure(
+  sql: SqlDependency,
+  event: EventRecord,
+) {
   const options: Record<string, Structure<any>> = {};
 
   for (const question of event.questions) {
@@ -298,7 +310,10 @@ async function getEventQuestionStructure(sql: Sql, event: EventRecord) {
 const attendRoute = defineRoute({
   method: "POST",
   pathname: "/events/:slug/attendance",
-  async handler({ request, params }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, params, sql }) {
     const authz = await useAuthz().assertUser(request, {
       scope: "user:events",
     });
@@ -320,7 +335,10 @@ const attendRoute = defineRoute({
 const unattendRoute = defineRoute({
   method: "DELETE",
   pathname: "/events/:slug/attendance",
-  async handler({ request, params }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, params, sql }) {
     const authz = await useAuthz().assertUser(request, {
       scope: "user:events",
     });
@@ -371,7 +389,7 @@ function randomMatchToken(length: number) {
   return output;
 }
 
-async function getMatchToken(sql: Sql) {
+async function getMatchToken(sql: SqlDependency) {
   const records = await sql<{ token: string }[]>`
     SELECT match_token as token FROM users
   `;
@@ -387,7 +405,10 @@ async function getMatchToken(sql: Sql) {
 const registerRoute = defineRoute({
   method: "POST",
   pathname: "/users/register",
-  async handler({ request }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, sql }) {
     const data = await request.formData();
     const fields = getFormStrings(data, [
       "email",
@@ -403,9 +424,9 @@ const registerRoute = defineRoute({
     const match_token = await getMatchToken(sql);
     const avatar = data.get("avatar");
 
-    const record = await sql.begin(async (sql) => {
-      const [record] = await sql<UserRecord[]>`
-        INSERT INTO users ${sql({ ...insert, match_token })}
+    const record = await sql.begin(async (trx) => {
+      const [record] = await trx<UserRecord[]>`
+        INSERT INTO users ${trx({ ...insert, match_token })}
         RETURNING id, created, email, avatar_url, name, role, bio
       `;
 
@@ -455,7 +476,7 @@ function expiredCookie() {
   return `${appConfig.auth.cookieName}=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly`;
 }
 
-async function checkUser(sql: Sql, email: string, password: string) {
+async function checkUser(sql: SqlDependency, email: string, password: string) {
   const [record = null] = await sql<UserRecordWithPassword[]>`
     SELECT id, created, email, avatar_url, name, role, bio, password
     FROM users
@@ -476,7 +497,10 @@ const LoginBody = Structure.object({
 const loginRoute = defineRoute({
   method: "POST",
   pathname: "/users/login",
-  async handler({ request }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, sql }) {
     const body = assertRequestBody(LoginBody, await getRequestBody(request));
     body.emailAddress = sanitiseEmailAddress(body.emailAddress);
 
@@ -503,7 +527,10 @@ function getUserResetToken(user: UserRecord) {
 const forgotRoute = defineRoute({
   method: "POST",
   pathname: "/users/forgot",
-  async handler({ request }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, sql }) {
     const email = useEmail();
 
     const body = assertRequestBody(ForgotBody, await getRequestBody(request));
@@ -541,7 +568,10 @@ const ResetBody = Structure.object({
 const resetRoute = defineRoute({
   method: "POST",
   pathname: "/users/reset",
-  async handler({ request }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, sql }) {
     const body = assertRequestBody(ResetBody, await getRequestBody(request));
     const emailAddress = sanitiseEmailAddress(body.emailAddress);
 
@@ -574,7 +604,7 @@ const logoutRoute = defineRoute({
 });
 
 async function clearConnection(
-  sql: Sql,
+  sql: SqlDependency,
   userId: number,
   targetId: number,
   kind: string,
@@ -588,7 +618,7 @@ async function clearConnection(
 }
 
 async function createConnection(
-  sql: Sql,
+  sql: SqlDependency,
   userId: number,
   targetId: number,
   kind: string,
@@ -612,7 +642,10 @@ async function createConnection(
 const interestedRoute = defineRoute({
   method: "POST",
   pathname: "/users/:id/interest",
-  async handler({ request, params }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, params, sql }) {
     const authz = await useAuthz().assertUser(request, { scope: "user" });
 
     const record = await createConnection(
@@ -629,7 +662,10 @@ const interestedRoute = defineRoute({
 const uninterestedRoute = defineRoute({
   method: "DELETE",
   pathname: "/users/:id/interest",
-  async handler({ request, params }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, params, sql }) {
     const authz = await useAuthz().assertUser(request, { scope: "user" });
 
     await clearConnection(sql, authz.userId, parseInt(params.id), "interest");
@@ -646,7 +682,10 @@ const MatchBody = Structure.object({
 const matchRoute = defineRoute({
   method: "POST",
   pathname: "/match",
-  async handler({ request, params }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, sql }) {
     const authz = await useAuthz().assertUser(request, { scope: "user" });
 
     const body = assertRequestBody(MatchBody, await request.json());
@@ -664,7 +703,10 @@ const matchRoute = defineRoute({
 const taxonomiesRoute = defineRoute({
   method: "GET",
   pathname: "/taxonomies",
-  async handler() {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ sql }) {
     const taxonomies = await sql<TaxonomyRecord[]>`
       SELECT id, created, name, icon
       FROM taxonomies
@@ -732,7 +774,10 @@ const UserEventBody = Structure.union([
 const pushUserEventRoute = defineRoute({
   method: "POST",
   pathname: "/users/:token/events",
-  async handler({ request, params }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, params, sql }) {
     await useAuthz().assertUser(request);
 
     const target = await getUserByToken(sql, params.token);
@@ -753,7 +798,10 @@ const pushUserEventRoute = defineRoute({
 const matchVcardRoute = defineRoute({
   method: "GET",
   pathname: "/vcard/:token",
-  async handler({ params }) {
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ params, sql }) {
     const user = await getUserByToken(sql, params.token);
     if (!user) throw HTTPError.notFound();
 
@@ -809,28 +857,25 @@ export interface ServerOptions {
 }
 
 export async function runServer() {
-  const { port, host } = appConfig.server;
+  const { port, hostname } = appConfig.server;
 
+  const sql = useDatabase();
   const store = useStore();
 
-  const router = new ExpressRouter({ routes });
-  const app = express()
-    .use(morgan("tiny"))
-    .use(cors({ origin: [appConfig.client.url.origin], credentials: true }))
-    // .use(express.static("dist"))
-    .use(router.middleware())
-    .disable("x-powered-by");
-
-  const server = stoppable(http.createServer(app), terminator.options.timeout);
-
-  await new Promise<void>((resolve) => server.listen(port, host, resolve));
-  console.log("Listening on http://%s:%d", host, port);
-
-  terminator.start(async () => {
-    await store.close();
-    await sql.end();
-    await new Promise<void>((resolve, reject) => {
-      server.stop((error) => (error ? reject(error) : resolve()));
-    });
+  const cors = new Cors({
+    origins: [appConfig.client.url.origin],
+    credentials: true,
   });
+
+  const router = new FetchRouter({ routes, log: true, cors });
+
+  const server = await serveHTTP({ port, hostname }, (r) =>
+    router.getResponse(r),
+  );
+
+  await terminator.waitForSignals();
+
+  await store.dispose();
+  await sql.end();
+  await server.stop();
 }

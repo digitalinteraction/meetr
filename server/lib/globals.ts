@@ -1,20 +1,17 @@
 import {
-  AbstractAuthenticationService,
-  AbstractAuthorizationService,
-  AuthenticationService,
+  type AbstractAuthorizationService,
   AuthorizationService,
-  TokenService,
+  type TokenService,
   JoseTokens,
   MemoryStore,
-  Store,
+  type Store,
   getTerminator,
   loader,
-  useRandom,
 } from "gruber";
 import * as jose from "jose";
 import * as Minio from "minio";
 
-import { appConfig } from "../config.js";
+import { appConfig } from "../config.ts";
 
 export const terminator = getTerminator({
   timeout: appConfig.env === "development" ? 0 : 5_000,
@@ -32,19 +29,19 @@ export const useAuthz = loader<AbstractAuthorizationService>(() => {
   return new AuthorizationService(appConfig.auth, useTokens());
 });
 
-export const useAuthn = loader<AbstractAuthenticationService>(() => {
-  return new AuthenticationService(
-    {
-      allowedHosts: () => [appConfig.server.url],
-      cookieName: appConfig.auth.cookieName,
-      sessionDuration: 30 * 24 * 60 * 60 * 1_000, // 30 days
-      loginDuration: 15 * 60 * 1_000, // 15 minutes
-    },
-    useStore(),
-    useRandom(),
-    useTokens(),
-  );
-});
+// export const useAuthn = loader<AbstractAuthenticationService>(() => {
+//   return new AuthenticationService(
+//     {
+//       allowedHosts: () => [appConfig.server.url],
+//       cookieName: appConfig.auth.cookieName,
+//       sessionDuration: 30 * 24 * 60 * 60 * 1_000, // 30 days
+//       loginDuration: 15 * 60 * 1_000, // 15 minutes
+//     },
+//     useStore(),
+//     useRandom(),
+//     useTokens(),
+//   );
+// });
 
 export const useS3 = loader<Minio.Client>(() => {
   return new Minio.Client({

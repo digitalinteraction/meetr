@@ -22,8 +22,8 @@ const AppConfig = config.object({
       fallback: 3000,
       flag: "--port",
     }),
-    host: config.string({
-      variable: "APP_HOST",
+    hostname: config.string({
+      variable: "APP_HOSTNAME",
       fallback: "127.0.0.1",
       flag: "--host",
     }),
