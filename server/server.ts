@@ -368,16 +368,6 @@ function getFormStrings<T extends string>(data: FormData, strings: T[]) {
   return record;
 }
 
-// function getExtension(filetype: string) {
-//   // image/png", "image/jpeg", "image/gif
-//   if (filetype === "image/png") return "png";
-//   if (filetype === "image/jpeg") return "jpg";
-//   if (filetype === "image/jpg") return "jpg";
-//   if (filetype === "image/gif") return "gif";
-//   if (filetype === "image/svg") return "svg";
-//   return "txt";
-// }
-
 function randomMatchToken(length: number) {
   const r = useRandom();
   const characters =
@@ -414,9 +404,10 @@ const registerRoute = defineRoute({
       "email",
       "password",
       "name",
-      "role",
       "bio",
+      "role",
     ]);
+    fields.role = "";
     const insert = assertRequestBody(RegisterBody, fields);
     insert.email = sanitiseEmailAddress(insert.email);
     insert.password = await bcrypt.hash(insert.password, SALT_ROUNDS);
@@ -448,7 +439,9 @@ const registerRoute = defineRoute({
 
         record.avatar_url = new URL(filename, appConfig.s3.cdnUrl).toString();
 
-        await sql`
+        console.log("AVATAR", record);
+
+        await trx`
           UPDATE users
           SET avatar_url = ${record.avatar_url}
           WHERE id = ${record.id}

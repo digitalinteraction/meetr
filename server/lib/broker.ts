@@ -6,14 +6,6 @@ export class MessageBroker {
   events = new EventEmitter();
 
   iterate<T>(key: string): AsyncIterable<T> {
-    // NOTE: This makes node complain about memory leaks
-    // while (true) {
-    //   const payload = await new Promise((r) =>
-    //     this.events.once(key, (payload) => r(payload)),
-    //   );
-    //   yield payload as T;
-    // }
-
     let handler: any = null;
 
     return new ReadableStream<T>({

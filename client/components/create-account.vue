@@ -105,13 +105,6 @@ function onReset(e: Event) {
         />
       </label>
 
-      <label for="jobRole" class="field">
-        <span class="field-label">
-          {{ text("create_account.role_label") }}
-        </span>
-        <input type="text" name="role" id="jobRole" required />
-      </label>
-
       <label for="biography" class="field">
         <span class="field-label">
           {{ text("create_account.bio_label") }}

@@ -1,6 +1,6 @@
 # Start with a node image with package info
 # Then installs *all* npm packages and runs build script
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app/
 ENV NODE_ENV=development
 COPY ["package*.json", "tsconfig.json", "/app/"]
