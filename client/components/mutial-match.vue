@@ -5,7 +5,6 @@ import {
   onUnmounted,
   ref,
   shallowRef,
-  useTemplateRef,
   watchEffect,
 } from "vue";
 import {
@@ -16,9 +15,9 @@ import {
   JsonEventSource,
 } from "../api.ts";
 import { useI18n, usePeriodic } from "../lib.ts";
+import LoadingSpinner from "./loading-spinner.vue";
 import PersonRow from "./person-row.vue";
 import SimpleIcon from "./simple-icon.vue";
-import LoadingSpinner from "./loading-spinner.vue";
 
 const props = defineProps<{
   details: ApiEventDetails;

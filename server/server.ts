@@ -150,9 +150,10 @@ const eventDetailRoute = defineRoute({
   method: "GET",
   pathname: "/events/:slug",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
   },
-  async handler({ params, request, sql }) {
+  async handler({ params, request, sql, authz }) {
     // Get the event
     const event = await getEventBySlug(sql, params.slug);
     if (!event) throw HTTPError.notFound();
@@ -164,17 +165,17 @@ const eventDetailRoute = defineRoute({
     let connections: ConnectionRecord[] = [];
 
     // Try get the user
-    const authz = await useAuthz()
+    const auth = await authz
       .assertUser(request, { scope: "user:events" })
       .catch(() => null);
 
     // Get connections if there is a user
-    if (authz) {
+    if (auth) {
       // TODO: ???
       connections = await sql<ConnectionRecord[]>`
         SELECT id, created, user_id, target_id, kind, metadata
         FROM connections
-        WHERE user_id = ${authz.userId}
+        WHERE user_id = ${auth.userId}
       `;
     }
 
@@ -188,7 +189,7 @@ const eventDetailRoute = defineRoute({
       WHERE id IN ${sql(metIds)}
     `;
 
-    const profile = attendees.find((r) => r.user_id === authz?.userId) ?? null;
+    const profile = attendees.find((r) => r.user_id === auth?.userId) ?? null;
 
     return Response.json({ event, attendees, connections, profile, met });
   },
@@ -215,11 +216,12 @@ const meRoute = defineRoute({
   method: "GET",
   pathname: "/users/me",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
   },
-  async handler({ request, sql }) {
-    const authz = await useAuthz().assertUser(request, { scope: "user" });
-    const user = await getUser(sql, authz.userId);
+  async handler({ request, sql, authz }) {
+    const auth = await authz.assertUser(request, { scope: "user" });
+    const user = await getUser(sql, auth.userId);
 
     if (!user) throw HTTPError.unauthorized();
 
@@ -311,10 +313,11 @@ const attendRoute = defineRoute({
   method: "POST",
   pathname: "/events/:slug/attendance",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
   },
-  async handler({ request, params, sql }) {
-    const authz = await useAuthz().assertUser(request, {
+  async handler({ request, params, sql, authz }) {
+    const auth = await authz.assertUser(request, {
       scope: "user:events",
     });
     const event = await getEventBySlug(sql, params.slug);
@@ -325,8 +328,8 @@ const attendRoute = defineRoute({
       await request.json(),
     );
 
-    await clearAttendance(sql, event.id, authz.userId);
-    await createAttendance(sql, event.id, authz.userId, answers);
+    await clearAttendance(sql, event.id, auth.userId);
+    await createAttendance(sql, event.id, auth.userId, answers);
 
     return new Response("ok");
   },
@@ -336,16 +339,17 @@ const unattendRoute = defineRoute({
   method: "DELETE",
   pathname: "/events/:slug/attendance",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
   },
-  async handler({ request, params, sql }) {
-    const authz = await useAuthz().assertUser(request, {
+  async handler({ request, params, sql, authz }) {
+    const auth = await authz.assertUser(request, {
       scope: "user:events",
     });
     const event = await getEventBySlug(sql, params.slug);
     if (!event) throw HTTPError.notFound();
 
-    await clearAttendance(sql, event.id, authz.userId);
+    await clearAttendance(sql, event.id, auth.userId);
 
     return new Response("ok");
   },
@@ -397,8 +401,10 @@ const registerRoute = defineRoute({
   pathname: "/users/register",
   dependencies: {
     sql: useDatabase,
+    s3: useS3,
+    tokens: useTokens,
   },
-  async handler({ request, sql }) {
+  async handler({ request, sql, s3, tokens }) {
     const data = await request.formData();
     const fields = getFormStrings(data, [
       "email",
@@ -427,7 +433,6 @@ const registerRoute = defineRoute({
           avatar.stream() as webStream.ReadableStream,
         ).pipe(resizer);
 
-        const s3 = useS3();
         const filename = `avatars/${record.id}.webp`;
         await s3.putObject(
           appConfig.s3.bucketName,
@@ -453,7 +458,7 @@ const registerRoute = defineRoute({
       return record;
     });
 
-    const token = await useTokens().sign("user", { userId: record.id });
+    const token = await tokens.sign("user", { userId: record.id });
     const headers = new Headers();
     headers.set("Set-Cookie", cookie(token));
 
@@ -492,15 +497,16 @@ const loginRoute = defineRoute({
   pathname: "/users/login",
   dependencies: {
     sql: useDatabase,
+    tokens: useTokens,
   },
-  async handler({ request, sql }) {
+  async handler({ request, sql, tokens }) {
     const body = assertRequestBody(LoginBody, await getRequestBody(request));
     body.emailAddress = sanitiseEmailAddress(body.emailAddress);
 
     const user = await checkUser(sql, body.emailAddress, body.password);
     if (!user) throw HTTPError.unauthorized();
 
-    const token = await useTokens().sign("user", { userId: user.id });
+    const token = await tokens.sign("user", { userId: user.id });
     const headers = new Headers();
     headers.set("Set-Cookie", cookie(token));
 
@@ -522,10 +528,9 @@ const forgotRoute = defineRoute({
   pathname: "/users/forgot",
   dependencies: {
     sql: useDatabase,
+    email: useEmail,
   },
-  async handler({ request, sql }) {
-    const email = useEmail();
-
+  async handler({ request, sql, email }) {
     const body = assertRequestBody(ForgotBody, await getRequestBody(request));
     const emailAddress = sanitiseEmailAddress(body.emailAddress);
 
@@ -636,14 +641,15 @@ const interestedRoute = defineRoute({
   method: "POST",
   pathname: "/users/:id/interest",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
   },
-  async handler({ request, params, sql }) {
-    const authz = await useAuthz().assertUser(request, { scope: "user" });
+  async handler({ request, params, sql, authz }) {
+    const auth = await authz.assertUser(request, { scope: "user" });
 
     const record = await createConnection(
       sql,
-      authz.userId,
+      auth.userId,
       parseInt(params.id),
       "interest",
     );
@@ -656,12 +662,13 @@ const uninterestedRoute = defineRoute({
   method: "DELETE",
   pathname: "/users/:id/interest",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
   },
-  async handler({ request, params, sql }) {
-    const authz = await useAuthz().assertUser(request, { scope: "user" });
+  async handler({ request, params, sql, authz }) {
+    const auth = await authz.assertUser(request, { scope: "user" });
 
-    await clearConnection(sql, authz.userId, parseInt(params.id), "interest");
+    await clearConnection(sql, auth.userId, parseInt(params.id), "interest");
 
     return Response.json("ok");
   },
@@ -676,18 +683,19 @@ const matchRoute = defineRoute({
   method: "POST",
   pathname: "/match",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
   },
-  async handler({ request, sql }) {
-    const authz = await useAuthz().assertUser(request, { scope: "user" });
+  async handler({ request, sql, authz }) {
+    const auth = await authz.assertUser(request, { scope: "user" });
 
     const body = assertRequestBody(MatchBody, await request.json());
 
     const target = await getUserByToken(sql, body.token);
     if (!target) throw HTTPError.unauthorized();
 
-    await createConnection(sql, authz.userId, target.id, "met");
-    await createConnection(sql, target.id, authz.userId, "met");
+    await createConnection(sql, auth.userId, target.id, "met");
+    await createConnection(sql, target.id, auth.userId, "met");
 
     return new Response("ok");
   },
@@ -730,9 +738,12 @@ type UserEvent = {
 const streamUserEventsRoute = defineRoute({
   method: "GET",
   pathname: "/users/events",
-  async handler({ request }) {
-    const auth = await useAuthz().assertUser(request);
-    const broker = useBroker();
+  dependencies: {
+    authz: useAuthz,
+    broker: useBroker,
+  },
+  async handler({ request, authz, broker }) {
+    const auth = await authz.assertUser(request);
 
     const transformer = new TransformStream<UserEvent, ServerSentEventMessage>({
       transform({ kind, ...payload }, controller) {
@@ -768,17 +779,19 @@ const pushUserEventRoute = defineRoute({
   method: "POST",
   pathname: "/users/:token/events",
   dependencies: {
+    authz: useAuthz,
     sql: useDatabase,
+    broker: useBroker,
   },
-  async handler({ request, params, sql }) {
-    await useAuthz().assertUser(request);
+  async handler({ request, params, sql, authz, broker }) {
+    await authz.assertUser(request);
 
     const target = await getUserByToken(sql, params.token);
     if (!target) return new Response("ok");
 
     // TODO: validate JSON payload
 
-    useBroker().emit(
+    broker.emit(
       `/users/${target.id}/events`,
       // assertRequestBody(UserEventBody, await getRequestBody(request)),
       await request.json(),
