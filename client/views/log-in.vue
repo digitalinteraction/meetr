@@ -1,20 +1,26 @@
 <script lang="ts" setup>
-import { ref } from "vue";
+import { onMounted, ref, watchEffect } from "vue";
 import { useRoute } from "vue-router";
 
 import { apiClient } from "../api.ts";
 import MainLayout from "../components/main-layout.vue";
 import { appConfig } from "../config.ts";
-import { useI18n } from "../lib.ts";
+import { useAuth, useI18n } from "../lib.ts";
 
 const text = useI18n("login");
 
 const error = ref<string>();
 const route = useRoute();
+const auth = useAuth();
 
 const forgotRoute = {
   name: "forgot",
 };
+
+// Automatically finish if already logged in
+watchEffect(() => {
+  if (auth.value.profile) finish();
+});
 
 function getRedirect(input: any) {
   if (typeof input !== "string") return null;
@@ -30,12 +36,16 @@ async function onSubmit(e: Event) {
   const success = await apiClient.login(data);
 
   if (success) {
-    const redir =
-      getRedirect(route.query.redirect) ?? new URL("", appConfig.SELF_URL);
-    location.href = redir.href;
+    finish();
   } else {
     error.value = "Incorrect log in details, please try again";
   }
+}
+
+function finish() {
+  const redir =
+    getRedirect(route.query.redirect) ?? new URL("", appConfig.SELF_URL);
+  location.href = redir.href;
 }
 </script>
 
