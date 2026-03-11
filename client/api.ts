@@ -125,6 +125,22 @@ export interface ApiClientInit {
   credentials?: RequestCredentials;
 }
 
+export class ApiError {
+  code;
+  constructor(code: string) {
+    this.code = code;
+  }
+
+  static async from(response: Response) {
+    const text = await response.text();
+    if (text) return new ApiError(text);
+    if (response.status === 401) return new ApiError("unauthorized");
+    if (response.status === 404) return new ApiError("not_found");
+    if (response.status === 500) return new ApiError("internal_server_error");
+    return new ApiError("unknown");
+  }
+}
+
 export class ApiClient {
   url: URL;
   bearerToken?: string;
@@ -181,12 +197,12 @@ export class ApiClient {
     return res.ok ? res.json() : null;
   }
 
-  async register(data: FormData): Promise<ApiUser | null> {
+  async register(data: FormData): Promise<ApiUser | ApiError> {
     const res = await this.fetch("users/register", {
       method: "POST",
       body: data,
     });
-    return res.ok ? res.json() : null;
+    return res.ok ? res.json() : ApiError.from(res);
   }
 
   async login(body: FormData): Promise<boolean> {

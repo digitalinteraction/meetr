@@ -421,6 +421,9 @@ const registerRoute = defineRoute({
     const match_token = await getMatchToken(sql);
     const avatar = data.get("avatar");
 
+    const exists = await getUserByEmail(sql, insert.email);
+    if (exists) throw HTTPError.badRequest("already_exists");
+
     const record = await sql.begin(async (trx) => {
       const [record] = await trx<UserRecord[]>`
         INSERT INTO users ${trx({ ...insert, match_token })}
@@ -443,8 +446,6 @@ const registerRoute = defineRoute({
         );
 
         record.avatar_url = new URL(filename, appConfig.s3.cdnUrl).toString();
-
-        console.log("AVATAR", record);
 
         await trx`
           UPDATE users

@@ -139,9 +139,9 @@ const loginRoute = computed(() => ({
           <h2>{{ text("event_detail.login_heading") }}</h2>
           <p>{{ text("event_detail.login_text") }}</p>
           <p>
-            <RouterLink :to="loginRoute" class="button">
-              {{ text("event_detail.login_action") }}
-            </RouterLink>
+            <RouterLink :to="loginRoute" class="button">{{
+              text("event_detail.login_action")
+            }}</RouterLink>
           </p>
         </section>
       </template>

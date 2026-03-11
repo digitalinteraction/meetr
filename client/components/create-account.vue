@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import { computed, ref } from "vue";
-import { apiClient, type ApiUser } from "../api.ts";
+import { apiClient, ApiError, type ApiUser } from "../api.ts";
 import { useI18n } from "../lib.ts";
 import LoadingSpinner from "./loading-spinner.vue";
 import ApiContent from "./api-content.vue";
+import { useRoute } from "vue-router";
 
 const text = useI18n();
 
@@ -11,43 +12,69 @@ const emit = defineEmits<{
   (e: "user", user: ApiUser): void;
 }>();
 
+const errorCode = ref<string>();
 const formState = ref<"input" | "working">("input");
 const isDisabled = computed(() => formState.value === "working");
 
+const errorText = computed(() => {
+  if (!errorCode.value) return undefined;
+
+  if (errorCode.value === "bad_avatar") {
+    return text("create_account.error_avatar");
+  }
+  if (errorCode.value === "already_exists") {
+    return text("create_account.error_exists");
+  }
+  return text("create_account.error_generic");
+});
+
 async function onSubmit(e: Event) {
   formState.value = "working";
+  errorCode.value = undefined;
 
   const data = new FormData(e.target as HTMLFormElement);
 
   const avatar = data.get("avatar");
   if (avatar instanceof File && avatar.size > 5_000_000) {
     formState.value = "input";
-    return alert("File too big");
+    errorCode.value = "bad_avatar";
+    return;
   }
 
   const profile = await apiClient.register(data);
-  if (!profile) {
+  if (profile instanceof ApiError) {
     formState.value = "input";
-    return alert("Something went wrong, please try again");
+    errorCode.value = profile.code;
+    return;
   }
 
   emit("user", profile);
   formState.value = "input";
 }
 
-function onReset(e: Event) {
-  // ...
-}
+const route = useRoute();
+
+const loginRoute = computed(() => ({
+  name: "login",
+  query: {
+    redirect: route.fullPath,
+  },
+}));
 </script>
 
 <template>
   <stack-layout>
     <section class="flow">
       <h2>{{ text("create_account.title") }}</h2>
-      <p>{{ text("create_account.text") }}</p>
+      <p class="formIssue" v-if="errorText">
+        {{ errorText }}
+        <RouterLink v-if="errorCode === 'already_exists'" :to="loginRoute">
+          {{ text("create_account.login_action") }}
+        </RouterLink>
+      </p>
     </section>
 
-    <form @submit.prevent="onSubmit" @reset.prevent="onReset">
+    <form @submit.prevent="onSubmit">
       <label for="fullName" class="field">
         <span class="field-label">
           {{ text("create_account.name_label") }}
