@@ -467,6 +467,35 @@ const registerRoute = defineRoute({
   },
 });
 
+const UpdateProfileBody = Structure.partial({
+  email: Structure.string(),
+  password: Structure.string(),
+  name: Structure.string(),
+  bio: Structure.string(),
+});
+
+const updateProfileRoute = defineRoute({
+  method: "PATCH",
+  pathname: "/users/me",
+  dependencies: {
+    authz: useAuthz,
+    sql: useDatabase,
+  },
+  async handler({ request, authz, sql }) {
+    const auth = await authz.assertUser(request, { scope: "user" });
+    const patch = await assertRequestBody(UpdateProfileBody, request);
+
+    if (Object.keys(auth).length == 0) throw HTTPError.badRequest("no_update");
+
+    const [record] = await sql<UserRecord[]>`
+      UPDATE users
+      SET ${sql(patch)}
+      WHERE id = ${auth.userId}
+    `;
+    return Response.json(record);
+  },
+});
+
 function cookie(token: string) {
   return `${appConfig.auth.cookieName}=${token}; Max-Age=${30 * 24 * 60 * 60 * 1_000}; Path=/; HttpOnly`;
 }

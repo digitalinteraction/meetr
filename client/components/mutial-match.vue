@@ -27,7 +27,7 @@ const props = defineProps<{
 
 const matching = defineModel<boolean>("active");
 
-const emit = defineEmits<{ (e: "match"): void }>();
+const emit = defineEmits<{ (e: "match", userId: number): void }>();
 
 interface OtherPerson {
   id: number;
@@ -41,8 +41,6 @@ const otherUser = computed(() => {
     (a) => a.user_id === otherPerson.value?.id,
   );
 });
-
-const match = ref();
 
 const stream = shallowRef<JsonEventSource<ApiUserEventMap>>();
 onMounted(() => {
@@ -60,7 +58,7 @@ onMounted(() => {
   });
 
   stream.value.addJsonListener("match", () => {
-    emit("match");
+    if (otherPerson.value) emit("match", otherPerson.value.id);
   });
 });
 onUnmounted(() => {
@@ -149,7 +147,7 @@ const text = useI18n("mutual_match");
 
 <template>
   <stack-layout space="s1">
-    <p>{{ text("text") }}</p>
+    <p v-if="otherUser">{{ text("text") }}</p>
     <switcher-layout justify="space-between" limit="2" v-if="otherUser">
       <div
         class="matchBox"

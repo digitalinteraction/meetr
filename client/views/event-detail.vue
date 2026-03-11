@@ -7,6 +7,7 @@ import { useAuth, useEventDetails, useI18n, usePeriodic } from "../lib.ts";
 import MainLayout from "../components/main-layout.vue";
 import ProfileAnswers from "../components/profile-answers.vue";
 import ProfileRow from "../components/profile-row.vue";
+import SvgIcon from "../components/svg-icon.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -107,6 +108,11 @@ const loginRoute = computed(() => ({
     redirect: route.fullPath,
   },
 }));
+
+const shareRoute = computed(() => ({
+  name: "match",
+  params: { event_slug: props.event_slug },
+}));
 </script>
 
 <template>
@@ -115,6 +121,15 @@ const loginRoute = computed(() => ({
       <section class="flow">
         <h1>{{ details.event.name }}</h1>
         <div class="flow" v-html="details.event.content"></div>
+
+        <cluster-layout v-if="auth.profile">
+          <RouterLink :to="shareRoute" class="button">
+            <icon-layout>
+              <SvgIcon name="share" />
+              {{ text("event_detail.share_action") }}
+            </icon-layout>
+          </RouterLink>
+        </cluster-layout>
       </section>
 
       <!-- Not authenticated -->

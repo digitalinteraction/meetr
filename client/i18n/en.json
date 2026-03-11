@@ -9,7 +9,9 @@
     "events_heading": "My events",
     "profile_heading": "My Profile",
     "actions_heading": "Actions",
-    "logout_action": "Log out"
+    "logout_action": "Log out",
+
+    "update_heading": "Update Profile"
   },
   "event_detail": {
     "details_heading": "Event details",
@@ -34,7 +36,9 @@
 
     "attend_heading": "Attend event",
     "attend_text": "Add this event to your schedule and find people to meet at the event",
-    "attend_action": "Register for event"
+    "attend_action": "Register for event",
+
+    "share_action": "Share contact details"
   },
   "event_register": {
     "title": "Registration",
@@ -97,7 +101,8 @@
   "match": {
     "title": "Exchange contact details",
     "text": "You can exchange details with this person to share your email addresses with each other.",
-    "back": "Back to profile"
+    "back": "Back to event",
+    "mismatch": "This share code is not for you, sorry!"
   },
   "match_details": {
     "match_title": "You've met!",

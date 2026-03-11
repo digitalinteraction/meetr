@@ -205,6 +205,14 @@ export class ApiClient {
     return res.ok ? res.json() : ApiError.from(res);
   }
 
+  async updateProfile(data: FormData): Promise<ApiUser | ApiError> {
+    const res = await this.fetch("users/me", {
+      method: "PATCH",
+      body: data,
+    });
+    return res.ok ? res.json() : ApiError.from(res);
+  }
+
   async login(body: FormData): Promise<boolean> {
     const res = await this.fetch("users/login", { method: "POST", body });
     return res.ok;

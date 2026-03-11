@@ -50,7 +50,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     name: "match",
-    path: "/event/:event_slug/match/:user_id",
+    path: "/event/:event_slug/match/:user_id?",
     props: true,
     component: EventMatch,
   },

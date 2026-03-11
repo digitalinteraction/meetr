@@ -48,13 +48,11 @@ async function onLogout() {
       <ApiContent slug="about" />
     </section>
 
-    <section>
-      <stack-layout space="s-2">
-        <h2>{{ text("home.actions_heading") }}</h2>
-        <cluster-layout>
-          <button @click="onLogout">{{ text("home.logout_action") }}</button>
-        </cluster-layout>
-      </stack-layout>
+    <section class="flow">
+      <h2>{{ text("home.actions_heading") }}</h2>
+      <cluster-layout>
+        <button @click="onLogout">{{ text("home.logout_action") }}</button>
+      </cluster-layout>
     </section>
   </stack-layout>
 </template>

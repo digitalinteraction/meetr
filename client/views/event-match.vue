@@ -15,7 +15,7 @@ import {
   useInteger,
 } from "../lib.ts";
 
-const props = defineProps<{ event_slug: string; user_id: string | number }>();
+const props = defineProps<{ event_slug: string; user_id?: string | number }>();
 
 const { details, fetchDetails } = useEventDetails(() => props.event_slug);
 
@@ -72,25 +72,30 @@ const matching = ref(false);
 
 const userId = useInteger(() => props.user_id);
 
-const attendee = computed(() =>
-  details.value?.attendees.find((a) => a.user_id == userId.value),
-);
+const attendee = computed(() => {
+  if (!userId.value) return undefined;
+  return details.value?.attendees.find((a) => a.user_id == userId.value);
+});
 
-const match = computed(() =>
-  details.value?.met.find((c) => c.id === userId.value),
-);
+const match = computed(() => {
+  if (!userId.value) return undefined;
+  return details.value?.met.find((c) => c.id === userId.value);
+});
 
-const profileRoute = computed(() => ({
-  name: "profile",
-  params: { event_slug: props.event_slug, user_id: props.user_id },
+const eventRoute = computed(() => ({
+  name: "event",
+  params: { event_slug: props.event_slug },
 }));
 
-async function onMatch() {
+async function onMatch(userId: number) {
   await fetchDetails();
 
   matching.value = false;
 
-  router.push(profileRoute.value);
+  router.push({
+    name: "profile",
+    params: { event_slug: props.event_slug, user_id: userId },
+  });
 }
 </script>
 
@@ -98,7 +103,7 @@ async function onMatch() {
   <MainLayout v-if="details && auth.profile">
     <stack-layout space="s3">
       <p class="backButton">
-        <RouterLink :to="profileRoute">
+        <RouterLink :to="eventRoute">
           <icon-layout space="s-3">
             <SvgIcon name="left" />
             <span>{{ text("back") }}</span>

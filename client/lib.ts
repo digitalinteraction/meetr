@@ -111,9 +111,12 @@ export function parseHashParams(route: { hash?: string }) {
   }
 }
 
-export function useInteger(fn: () => string | number) {
+export function useInteger(fn: () => string | number | undefined) {
   return computed(() => {
     const value = fn();
-    return typeof value === "string" ? parseInt(value) : value;
+    if (typeof value === "string") return parseInt(value);
+    if (typeof value === "number") return value;
+    return undefined;
+    // return typeof value === "string" ? parseInt(value) : value;
   });
 }
