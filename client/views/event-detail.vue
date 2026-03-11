@@ -82,7 +82,10 @@ const people = computed(() => {
   const targetList = new Set(targets.map((t) => t.user_id));
 
   everyone = details.value.attendees.filter(
-    (a) => !metList.has(a.user_id) && !targetList.has(a.user_id),
+    (a) =>
+      !metList.has(a.user_id) &&
+      !targetList.has(a.user_id) &&
+      a.user_id !== auth.value.profile?.user.id,
   );
 
   everyone.sort(byAttendeeName);
