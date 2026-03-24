@@ -31,6 +31,37 @@ const registerRoute = computed(() => {
   return { name: "register", params: { event_slug: props.event_slug } };
 });
 
+// criteria = 'some_field'
+// criteria = { inverse: ['field_a', 'field_b'] }
+function compareProfiles(
+  criteria: unknown,
+  source: ApiEventAttendee,
+  target: ApiEventAttendee,
+) {
+  if (typeof criteria === "string") {
+    return compareProfileValue(
+      source.answers[criteria],
+      target.answers[criteria],
+    );
+  }
+
+  // NOTE: this doesn't work because the label ids are different
+  // there needs to be a way to map between labels on taxonomies
+  // unless they both used the same taxonomy under the hood?
+  //
+  // if (criteria && typeof criteria === "object") {
+  //   if ("inverse" in criteria && Array.isArray(criteria.inverse)) {
+  //     return compareProfileValue(
+  //       source.answers[criteria.inverse[0]],
+  //       target.answers[criteria.inverse[1]],
+  //     );
+  //   }
+  // }
+
+  console.error("unknown criteria", criteria);
+  return false;
+}
+
 function compareProfileValue(user: unknown, target: unknown) {
   if (typeof user === "string" && typeof target === "string") {
     return user === target;
@@ -47,11 +78,8 @@ function match(details: ApiEventDetails, profile: ApiEventAttendee) {
   if (!details.profile) return false;
   if (details.profile.user_id === profile.user_id) return false;
 
-  return fields.every((field: string) => {
-    return compareProfileValue(
-      details.profile!.answers[field],
-      profile.answers[field],
-    );
+  return fields.every((field: unknown) => {
+    return compareProfiles(field, details.profile!, profile);
   });
 }
 
