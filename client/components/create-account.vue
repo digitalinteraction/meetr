@@ -35,7 +35,7 @@ async function onSubmit(e: Event) {
   const data = new FormData(e.target as HTMLFormElement);
 
   const avatar = data.get("avatar");
-  if (avatar instanceof File && avatar.size > 5_000_000) {
+  if (avatar instanceof File && avatar.size > 20_000_000) {
     formState.value = "input";
     errorCode.value = "bad_avatar";
     return;
