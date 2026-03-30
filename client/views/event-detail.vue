@@ -226,7 +226,7 @@ const shareRoute = computed(() => ({
           <h2>{{ text("event_detail.attendees_heading") }}</h2>
           <p>{{ text("event_detail.attendees_text") }}</p>
 
-          <blockquote v-if="people.targets.length === 0">
+          <blockquote v-if="people.everyone.length === 0">
             {{ text("event_detail.no_attendees_text") }}
           </blockquote>
 
