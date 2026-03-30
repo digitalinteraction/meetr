@@ -150,7 +150,7 @@ const shareRoute = computed(() => ({
         <h1>{{ details.event.name }}</h1>
         <div class="flow" v-html="details.event.content"></div>
 
-        <cluster-layout v-if="auth.profile">
+        <cluster-layout v-if="auth.profile && isAttending">
           <RouterLink :to="shareRoute" class="button">
             <icon-layout>
               <SvgIcon name="share" />
