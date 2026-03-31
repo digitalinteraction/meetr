@@ -16,14 +16,14 @@
   "event_detail": {
     "details_heading": "Event details",
     "targets_heading": "People to meet",
-    "targets_text": "Based on your answers, we think you should meet these people",
+    "targets_text": "Based on your answers, we think you should meet these people, keep checking back as more people create profiles",
     "no_targets": "Your highlights will appear here once we have some",
 
     "about_heading": "About Meetr",
     "about_text": "This event is using Meetr to help you find new people to meet and network with. Meetr is a prototype tool being developed by the NortHFutures digital health hub exploring how people network and engage with events.",
 
     "attendees_heading": "Event attendees",
-    "attendees_text": "Here is everyone everyone else attending the event",
+    "attendees_text": "Here is everyone else attending the event, keep checking back as more people create profiles",
     "no_attendees_text": "Looks like you're the first to sign up, come back later!",
 
     "met_heading": "Met",
@@ -38,7 +38,7 @@
     "login_action": "Log in",
 
     "attend_heading": "Create event profile",
-    "attend_text": "Let other attendees know you're here and start finding people to meet",
+    "attend_text": "Let other attendees know you're attending and start finding people to meet",
     "attend_action": "Create event profile",
 
     "share_action": "Share contact details…"
