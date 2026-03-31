@@ -905,15 +905,13 @@ export async function runServer() {
 
   const router = new FetchRouter({ routes, log: true, cors });
 
-  const server = await serveHTTP({ port, hostname }, (r) =>
+  const server = await serveHTTP({ port, hostname, grace: 5000 }, (r) =>
     router.getResponse(r),
   );
 
   // await terminator.waitForSignals();
 
   terminator.start(async () => {
-    console.log("\nShutting down…");
-
     await store.dispose();
     await sql.end();
     await server.stop();
