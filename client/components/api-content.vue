@@ -13,6 +13,6 @@ watchEffect(async () => {
 
 <template>
   <!-- TODO: I'd like this to not have a root-level div -->
-  <div v-if="content" v-html="content"></div>
+  <div v-if="content" v-html="content" class="flow"></div>
   <slot v-else></slot>
 </template>
