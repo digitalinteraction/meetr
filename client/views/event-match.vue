@@ -87,6 +87,10 @@ const eventRoute = computed(() => ({
   params: { event_slug: props.event_slug },
 }));
 
+watchEffect(() => {
+  if (match.value) onMatch(match.value.id);
+});
+
 async function onMatch(userId: number) {
   await fetchDetails();
 
