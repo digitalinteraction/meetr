@@ -909,9 +909,13 @@ export async function runServer() {
     router.getResponse(r),
   );
 
-  await terminator.waitForSignals();
+  // await terminator.waitForSignals();
 
-  await store.dispose();
-  await sql.end();
-  await server.stop();
+  terminator.start(async () => {
+    console.log("\nShutting down…");
+
+    await store.dispose();
+    await sql.end();
+    await server.stop();
+  });
 }

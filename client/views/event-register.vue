@@ -45,11 +45,6 @@ function onAttend() {
         </RouterLink>
       </p>
 
-      <section class="flow">
-        <h1>{{ text("event_register.title") }}</h1>
-        <p>{{ text("event_register.text") }}</p>
-      </section>
-
       <CreateAccount v-if="!auth.profile" @user="onUser" />
       <AttendEvent
         v-else-if="details"

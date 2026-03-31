@@ -65,7 +65,9 @@ const loginRoute = computed(() => ({
 <template>
   <stack-layout>
     <section class="flow">
-      <h2>{{ text("create_account.title") }}</h2>
+      <h1>{{ text("create_account.title") }}</h1>
+      <p>{{ text("create_account.text") }}</p>
+
       <p class="formIssue" v-if="errorText">
         {{ errorText }}
         <RouterLink v-if="errorCode === 'already_exists'" :to="loginRoute">

@@ -19,6 +19,9 @@
     "targets_text": "Based on your answers, we think you should meet these people",
     "no_targets": "Your highlights will appear here once we have some",
 
+    "about_heading": "About Meetr",
+    "about_text": "This event is using Meetr to help you find new people to meet and network with. Meetr is a prototype tool being developed by the NortHFutures digital health hub exploring how people network and engage with events.",
+
     "attendees_heading": "Event attendees",
     "attendees_text": "Here is everyone everyone else attending the event",
     "no_attendees_text": "Looks like you're the first to sign up, come back later!",
@@ -26,38 +29,35 @@
     "met_heading": "Met",
     "met_text": "These are the people you've met through Meetr",
 
-    "register_heading": "Sign up",
-    "register_text": "Create an account to register for this event and attend other events at NortHFutures",
+    "register_heading": "Create an account",
+    "register_text": "Sign up for a Meetr account and set up an event profile.",
     "register_action": "Create an account",
 
     "login_heading": "Log in",
-    "login_text": "Sign in with your existing account to register for this event",
+    "login_text": "Use your existing Meetr account and set up your event profile.",
     "login_action": "Log in",
 
-    "attend_heading": "Attend event",
-    "attend_text": "Add this event to your schedule and find people to meet at the event",
-    "attend_action": "Register for event",
+    "attend_heading": "Create event profile",
+    "attend_text": "Let other attendees know you're here and start finding people to meet",
+    "attend_action": "Create event profile",
 
-    "share_action": "Share contact details"
-  },
-  "event_register": {
-    "title": "Registration",
-    "text": "Meetr is a networking tool developed by the NortHFutures Digital Hub to help you connect with others in the digital health and care innovation space across the North East and North Cumbria."
+    "share_action": "Share contact details…"
   },
   "create_account": {
     "title": "Create an account",
+    "text": "Sign up for a Meetr account",
     "name_label": "Full name",
     "email_label": "Work email address",
     "password_label": "Password",
-    "avatar_label": "Face picture",
-    "avatar_hint": "For other attendees to find you",
+    "avatar_label": "Profile picture",
+    "avatar_hint": "So people can recognise you at the event",
     "submit_action": "Create account",
     "role_label": "Job title",
     "bio_label": "Short biography",
     "reset_action": "Reset",
     "login_action": "Log in",
 
-    "consent_text": "Meetr is a prototype networking tool, by using it you agree to help evaluate this technology. This may also include being asked to provide comments and feedback, which may be anonymously used in our research. Newcastle University is the data controller for this study and any data collected may be shared with researchers within the NortHFutures project (ethics approval ref: 57435/2023). Participation is entirely optional and any account created can be deleted at any time. For any enquiries, please contact openlab-admin@newcastle.ac.uk.",
+    "consent_text": "Meetr is a prototype networking tool, by using it you agree to help evaluate this technology. This may also include being asked to provide comments and feedback, which may be anonymously used in our research. Newcastle University is the data controller for this study and any data collected may be shared with researchers within the NortHFutures project (ethics approval ref: 57435/2023). Participation is entirely optional and any account created can be deleted at any time. For any enquiries, please contact northfutures@newcastle.ac.uk.",
     "consent_action": "I agree and consent",
 
     "error_avatar": "That image is too big or is in an unsupported file format",
@@ -65,8 +65,9 @@
     "error_generic": "Something went wrong, maybe you already have an account?"
   },
   "attend_event": {
-    "text": "Fill out these questions to set up your profile for this event and help find people to meet.",
-    "submit_action": "Submit"
+    "title": "Create event profile",
+    "text": "Fill out these questions to set up your profile for this event",
+    "submit_action": "Create event profile"
   },
   "event_profile": {
     "back": "Back to event",

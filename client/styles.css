@@ -113,6 +113,15 @@ toolbar-layout .toolbar\:expand {
 }
 
 .checkboxGroup-label,
+.checkboxGroup-hint {
+  margin-block-end: var(--s-4);
+}
+
+.checkboxGroup-hint {
+  font-size: 0.9em;
+}
+
+.checkboxGroup-label,
 .field-label {
   font-weight: bold;
   font-style: italic;

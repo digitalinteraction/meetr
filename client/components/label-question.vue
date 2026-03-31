@@ -24,6 +24,9 @@ function namify(label: ApiLabel) {
   <template v-if="true || question.multiple">
     <div class="checkboxGroup">
       <p class="checkboxGroup-label">{{ question.label }}</p>
+
+      <p class="checkboxGroup-hint" v-if="question.hint">{{ question.hint }}</p>
+
       <label v-for="label in taxonomy?.labels" class="checkbox">
         <input
           :type="question.multiple ? 'checkbox' : 'radio'"

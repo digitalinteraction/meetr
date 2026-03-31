@@ -160,13 +160,18 @@ const shareRoute = computed(() => ({
         </cluster-layout>
       </section>
 
+      <section v-if="!auth.profile || !isAttending" class="flow">
+        <h2>{{ text("event_detail.about_heading") }}</h2>
+        <p>{{ text("event_detail.about_text") }}</p>
+      </section>
+
       <!-- Not authenticated -->
       <template v-if="!auth.profile">
         <!--
           Register form
         -->
         <section class="flow">
-          <h2>{{ text("event_detail.register_heading") }}</h2>
+          <h3>{{ text("event_detail.register_heading") }}</h3>
           <p>{{ text("event_detail.register_text") }}</p>
           <p>
             <RouterLink :to="registerRoute" class="button">
@@ -179,7 +184,7 @@ const shareRoute = computed(() => ({
           Log in form
         -->
         <section class="flow">
-          <h2>{{ text("event_detail.login_heading") }}</h2>
+          <h3>{{ text("event_detail.login_heading") }}</h3>
           <p>{{ text("event_detail.login_text") }}</p>
           <p>
             <RouterLink :to="loginRoute" class="button">{{

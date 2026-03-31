@@ -27,7 +27,10 @@ async function onSubmit(answers: FormSubmission) {
 
 <template>
   <stack-layout>
-    <p>{{ text("text") }}</p>
+    <section class="flow">
+      <h1>{{ text("title") }}</h1>
+      <p>{{ text("text") }}</p>
+    </section>
     <JsonForm
       :questions="event.questions"
       @submit="onSubmit"
