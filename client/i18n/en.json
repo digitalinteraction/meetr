@@ -101,7 +101,7 @@
   },
   "match": {
     "title": "Exchange contact details",
-    "text": "You can exchange details with this person to share your email addresses with each other.",
+    "text": "Use this page to share your contact details with other attendees. You both need to confirm below at the same time.",
     "back": "Back to event",
     "mismatch": "This share code is not for you, sorry!"
   },
@@ -111,7 +111,7 @@
     "download_action": "Add to contacts"
   },
   "mutual_match": {
-    "text": "Confirm below to share details",
+    "text": "Waiting for mutual confirmation…",
     "match_action": "Confirm meeting",
     "cancel_action": "Cancel meeting",
     "confirming": "Confirming..."
