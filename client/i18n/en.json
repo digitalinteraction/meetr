@@ -115,5 +115,12 @@
     "match_action": "Confirm meeting",
     "cancel_action": "Cancel meeting",
     "confirming": "Confirming..."
+  },
+  "event_dash": {
+    "not_authorized": "Not authorized",
+    "error": "Error",
+    "loading": "Loading…",
+    "network_heading": "Live Network",
+    "leaderboard_heading": "Leaderboard"
   }
 }

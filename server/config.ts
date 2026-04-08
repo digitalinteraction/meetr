@@ -37,6 +37,10 @@ const AppConfig = config.object({
       variable: "SELF_URL",
       fallback: "http://localhost:8080",
     }),
+    dashboardToken: config.string({
+      variable: "DASHBOARD_TOKEN",
+      fallback: "not_secret",
+    }),
   }),
   postgres: config.object({
     url: config.url({
@@ -99,7 +103,14 @@ const AppConfig = config.object({
 export async function loadConfig(path: string | URL) {
   const value = await config.load(path, AppConfig);
 
-  // TODO: extra checks
+  if (value.env !== "development") {
+    if (value.client.dashboardToken === "not_secret") {
+      throw new Error("client.dashboardToken not set");
+    }
+    if (value.jwt.secret === "not_secret") {
+      throw new Error("jwt.secret not set");
+    }
+  }
 
   return value;
 }

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useAuth } from "../lib.ts";
+import AppFooter from "./app-footer.vue";
 
 defineProps<{ size?: string }>();
 
@@ -9,7 +10,7 @@ const homeRoute = { name: "home" };
 </script>
 
 <template>
-  <header>
+  <header class="navbar">
     <cluster-layout justify="space-between" align="center">
       <RouterLink :to="homeRoute" class="mainBrand">Meetr</RouterLink>
 
@@ -43,20 +44,5 @@ const homeRoute = { name: "home" };
       <slot></slot>
     </center-layout>
   </main>
-  <footer>
-    <cluster-layout space="s-1" align="center" justify="center">
-      <span>
-        Made by <a href="https://openlab.ncl.ac.uk">Open Lab</a> for
-      </span>
-      <a href="https://northfutures.org">
-        <picture>
-          <source
-            media="(prefers-color-scheme: dark)"
-            srcset="/nf-logo-light.png"
-          />
-          <img height="24" src="/nf-logo-dark.png" />
-        </picture>
-      </a>
-    </cluster-layout>
-  </footer>
+  <AppFooter />
 </template>

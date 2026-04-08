@@ -865,6 +865,34 @@ const matchVcardRoute = defineRoute({
   },
 });
 
+const eventDash = defineRoute({
+  method: "GET",
+  pathname: "/events/:slug/dashboard",
+  dependencies: {
+    sql: useDatabase,
+  },
+  async handler({ request, sql, params }) {
+    const event = await getEventBySlug(sql, params.slug);
+    if (!event) throw HTTPError.notFound();
+
+    const authz = request.headers.get("Authorization");
+
+    if (authz !== "meetr-dash " + appConfig.client.dashboardToken) {
+      throw HTTPError.unauthorized();
+    }
+
+    const attendees = await getEventAttendees(sql, event.id);
+
+    const connections = await sql<ConnectionRecord[]>`
+      SELECT id, created, user_id, target_id, kind, metadata
+      FROM connections
+      WHERE user_id IN ${sql(attendees.map((a) => a.user_id))}
+    `;
+
+    return Response.json({ event, attendees, connections });
+  },
+});
+
 const routes = [
   indexRoute,
   healthzRoute,
@@ -885,6 +913,7 @@ const routes = [
   streamUserEventsRoute,
   pushUserEventRoute,
   matchVcardRoute,
+  eventDash,
 ];
 
 export interface ServerOptions {

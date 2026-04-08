@@ -120,6 +120,12 @@ export interface ApiTaxonomy {
   labels: ApiLabel[];
 }
 
+export interface ApiDashInfo {
+  event: ApiEvent;
+  attendees: ApiEventAttendee[];
+  connections: ApiConnection[];
+}
+
 export interface ApiClientInit {
   bearerToken?: string;
   credentials?: RequestCredentials;
@@ -275,6 +281,15 @@ export class ApiClient {
       ...this.jsonBody({ token }),
     });
     return res.ok;
+  }
+
+  async dashboard(event: string, token: string) {
+    const res = await this.fetch(`events/${event}/dashboard`, {
+      headers: {
+        Authorization: "meetr-dash " + token,
+      },
+    });
+    return res.ok ? res.json() : ApiError.from(res);
   }
 }
 

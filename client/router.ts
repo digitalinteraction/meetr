@@ -1,18 +1,17 @@
 import {
   createRouter,
   createWebHistory,
-  type RouteLocation,
   type RouteLocationRaw,
   type RouteRecordRaw,
 } from "vue-router";
 
 import AppHome from "./views/app-home.vue";
 import EventDetail from "./views/event-detail.vue";
-import EventRegister from "./views/event-register.vue";
-import EventProfile from "./views/event-profile.vue";
-import LogIn from "./views/log-in.vue";
-import ForgottenPassword from "./views/forgotten-password.vue";
 import EventMatch from "./views/event-match.vue";
+import EventProfile from "./views/event-profile.vue";
+import EventRegister from "./views/event-register.vue";
+import ForgottenPassword from "./views/forgotten-password.vue";
+import LogIn from "./views/log-in.vue";
 
 const routes: RouteRecordRaw[] = [
   {
@@ -53,6 +52,12 @@ const routes: RouteRecordRaw[] = [
     path: "/event/:event_slug/match/:user_id?",
     props: true,
     component: EventMatch,
+  },
+  {
+    name: "dash",
+    path: "/event/:event_slug/dash",
+    props: true,
+    component: () => import("./views/event-dash.vue"),
   },
 ];
 
