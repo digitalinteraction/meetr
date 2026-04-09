@@ -139,7 +139,7 @@ const activeNodes = computed(() => {
 <style>
 .networkVis {
   width: 100%;
-  max-width: 100%;
+  max-width: min(100%, 1100px);
   height: auto;
 
   background-color: #fafafa;
