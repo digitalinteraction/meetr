@@ -2,6 +2,10 @@
 
 Notable changes to the project are documented here.
 
+## 0.2.4
+
+- event dashboard fixes
+
 ## 0.2.3
 
 - event dashboard fixes
