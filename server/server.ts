@@ -887,9 +887,21 @@ const eventDash = defineRoute({
       SELECT id, created, user_id, target_id, kind, metadata
       FROM connections
       WHERE user_id IN ${sql(attendees.map((a) => a.user_id))}
+        AND target_id IN ${sql(attendees.map((a) => a.user_id))}
     `;
 
-    return Response.json({ event, attendees, connections });
+    // De-duplicate records so only 1 exists for each user pair
+    const visited = new Set<`${string}-${string}`>();
+    const deduped: ConnectionRecord[] = [];
+    for (const record of connections) {
+      if (visited.has(`${record.user_id}-${record.target_id}`)) continue;
+      if (visited.has(`${record.target_id}-${record.user_id}`)) continue;
+      visited.add(`${record.user_id}-${record.target_id}`);
+      visited.add(`${record.target_id}-${record.user_id}`);
+      deduped.push(record);
+    }
+
+    return Response.json({ event, attendees, connections: deduped });
   },
 });
 

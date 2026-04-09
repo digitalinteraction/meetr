@@ -82,16 +82,17 @@ const leaderboard = computed(() => {
     getOrInsert(connections, record.target_id, new Set()).add(record.user_id);
   }
 
-  const leaders = dash.value.attendees.map((attendee) => ({
-    name: attendee.name,
-    avatar_url: attendee.avatar_url,
-    connections: connections.get(attendee.user_id)?.size ?? 0,
-  }));
-
-  return leaders.sort((a, b) => {
-    const diff = b.connections - a.connections;
-    return diff == 0 ? b.name.localeCompare(a.name) : diff;
-  });
+  return dash.value.attendees
+    .map((attendee) => ({
+      name: attendee.name,
+      avatar_url: attendee.avatar_url,
+      connections: connections.get(attendee.user_id)?.size ?? 0,
+    }))
+    .filter((l) => l.connections > 0)
+    .sort((a, b) => {
+      const diff = b.connections - a.connections;
+      return diff == 0 ? b.name.localeCompare(a.name) : diff;
+    });
 });
 </script>
 
@@ -118,7 +119,7 @@ const leaderboard = computed(() => {
     <main v-else>
       <sidebar-layout side="right" sideWidth="25ch">
         <div class="eventDash-network">
-          <NetworkVis :dash="dash" />
+          <NetworkVis :dash="dash" @click="fetchData" />
         </div>
 
         <div class="eventDash-sidebar">

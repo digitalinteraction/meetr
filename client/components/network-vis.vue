@@ -27,10 +27,10 @@ interface NetworkConnection {
   target: NetworkNode;
 }
 
-const cell = 30;
-const width = 928;
-const height = 742;
-const strength = -400;
+const cell = 50;
+const width = 1000;
+const height = 800;
+const strength = -900;
 const viewbox = `${-width / 2} ${-height / 2} ${width} ${height}`;
 
 const simulation = shallowRef<d3.Simulation<NetworkNode, NetworkConnection>>();
@@ -42,8 +42,6 @@ const color = d3.scaleOrdinal(d3.schemeCategory10);
 
 function setup() {
   simulation.value?.stop();
-
-  console.log("redraw");
 
   const connections = new Map<number, Set<number>>();
   for (const record of props.dash.connections) {
@@ -69,22 +67,12 @@ function setup() {
     }
   }
 
-  const rawLines: NetworkConnection[] = [];
-  const added = new Set<`${number}-${number}`>();
+  lines.value = props.dash.connections.map((record) => ({
+    source: record.user_id as any,
+    target: record.target_id as any,
+  }));
 
-  for (const record of props.dash.connections) {
-    if (added.has(`${record.user_id}-${record.target_id}`)) continue;
-    if (added.has(`${record.target_id}-${record.user_id}`)) continue;
-    rawLines.push({
-      source: record.user_id as any,
-      target: record.target_id as any,
-    });
-    added.add(`${record.user_id}-${record.target_id}`);
-    added.add(`${record.target_id}-${record.user_id}`);
-  }
-
-  lines.value = rawLines;
-
+  // Create the simulation if not already created
   simulation.value = d3
     .forceSimulation(nodes.value)
     .force(
@@ -92,15 +80,8 @@ function setup() {
       d3.forceLink<NetworkNode, NetworkConnection>(lines.value).id((l) => l.id),
     )
     .force("charge", d3.forceManyBody().strength(strength))
-    .force("x", d3.forceX(width / 2))
-    .force("y", d3.forceY(height / 2));
-
-  // simulation.value.on("tick", () => {
-  //   // triggerRef(nodes);
-  //   nodes.value = [...nodes.value];
-  //   lines.value = [...lines.value];
-  //   // triggerRef(lines);
-  // });
+    .force("x", d3.forceX())
+    .force("y", d3.forceY());
 
   // The simulation updates the nodes/lines and trigger re-rendering
 }
@@ -119,7 +100,12 @@ const activeNodes = computed(() => {
 </script>
 
 <template>
-  <svg :width="width" :height="height" :view-box="viewbox" class="networkVis">
+  <svg :width="width" :height="height" :viewBox="viewbox" class="networkVis">
+    <!-- <defs>
+      <clipPath id="avatar">
+        <circle :r="cell / 2" :cx="cell / 2" :cy="cell / 2" />
+      </clipPath>
+    </defs> -->
     <g stroke="#999" stroke-opacity="0.6">
       <line
         v-for="line in lines"
@@ -131,7 +117,7 @@ const activeNodes = computed(() => {
         :y2="line.target.y"
       />
     </g>
-    <g stroke="#fff" stroke-width="1.5">
+    <g stroke="#fff" stroke-width="0">
       <image
         v-for="node in activeNodes"
         :key="node.id"
@@ -141,9 +127,10 @@ const activeNodes = computed(() => {
         :fill="color(node.group ?? '?')"
         :x="node.x"
         :y="node.y"
-        clip-path="inset(0% round 50%)"
         :transform="`translate(${-cell / 2}, ${-cell / 2})`"
       />
+      <!-- clip-path="url(#avatar)" -->
+      <!--  -->
       <!-- scale(${Math.sqrt(node.count)})  -->
     </g>
   </svg>
@@ -151,6 +138,7 @@ const activeNodes = computed(() => {
 
 <style>
 .networkVis {
+  width: 100%;
   max-width: 100%;
   height: auto;
 
@@ -158,5 +146,8 @@ const activeNodes = computed(() => {
 }
 .networkVis * {
   transform-box: fill-box;
+}
+.networkVis image {
+  clip-path: inset(0 0 0 0 round 50%);
 }
 </style>
