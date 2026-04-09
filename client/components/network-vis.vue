@@ -101,16 +101,11 @@ const activeNodes = computed(() => {
 
 <template>
   <svg :width="width" :height="height" :viewBox="viewbox" class="networkVis">
-    <!-- <defs>
-      <clipPath id="avatar">
-        <circle :r="cell / 2" :cx="cell / 2" :cy="cell / 2" />
-      </clipPath>
-    </defs> -->
     <g stroke="#999" stroke-opacity="0.6">
       <line
         v-for="line in lines"
         :key="`${line.source.id}-${line.target.id}`"
-        stroke-width="1"
+        stroke-width="2"
         :x1="line.source.x"
         :y1="line.source.y"
         :x2="line.target.x"
@@ -118,20 +113,22 @@ const activeNodes = computed(() => {
       />
     </g>
     <g stroke="#fff" stroke-width="0">
-      <image
+      <g
         v-for="node in activeNodes"
         :key="node.id"
-        :width="cell"
-        :height="cell"
-        :href="node.avatar"
-        :fill="color(node.group ?? '?')"
-        :x="node.x"
-        :y="node.y"
-        :transform="`translate(${-cell / 2}, ${-cell / 2})`"
-      />
-      <!-- clip-path="url(#avatar)" -->
-      <!--  -->
-      <!-- scale(${Math.sqrt(node.count)})  -->
+        :transform="`translate(${node.x}, ${node.y})`"
+      >
+        <circle :r="cell / 2 + 1" fill="#00000000" />
+        <image
+          :width="cell"
+          :height="cell"
+          :href="node.avatar"
+          preserveAspectRatio="xMidYMid slice"
+          clip-path="circle()"
+          :x="-cell / 2"
+          :y="-cell / 2"
+        />
+      </g>
     </g>
   </svg>
 </template>
@@ -146,8 +143,5 @@ const activeNodes = computed(() => {
 }
 .networkVis * {
   transform-box: fill-box;
-}
-.networkVis image {
-  clip-path: inset(0 0 0 0 round 50%);
 }
 </style>
