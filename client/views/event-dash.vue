@@ -92,7 +92,8 @@ const leaderboard = computed(() => {
     .sort((a, b) => {
       const diff = b.connections - a.connections;
       return diff == 0 ? b.name.localeCompare(a.name) : diff;
-    });
+    })
+    .slice(0, 10);
 });
 </script>
 
