@@ -2,11 +2,11 @@
 
 Notable changes to the project are documented here.
 
-## 0.2.4
+## 0.2.7
 
-- event dashboard fixes
+- add umami metrics config
 
-## 0.2.3
+## 0.2.3 - 0.2.6
 
 - event dashboard fixes
 
