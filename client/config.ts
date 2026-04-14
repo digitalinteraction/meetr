@@ -1,6 +1,8 @@
 export interface AppConfig {
   SELF_URL: string;
   SERVER_URL: string;
+  TRACKING_URL?: string;
+  TRACKING_ID?: string;
 }
 
 type ConfiguredGlobalThis<T> = typeof globalThis & { CONFIG?: T };

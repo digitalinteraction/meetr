@@ -4,7 +4,13 @@ import { RouterView } from "vue-router";
 
 import { router } from "./router.js";
 import "./styles.css";
-// import { pinia } from './store.js'
+
+import { appConfig } from "./config.ts";
+import { setupTracking } from "./lib.ts";
+
+if (appConfig.TRACKING_ID && appConfig.TRACKING_URL) {
+  setupTracking(appConfig.TRACKING_URL, appConfig.TRACKING_ID);
+}
 
 defineCustomElements(allCustomElements);
 

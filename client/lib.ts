@@ -127,3 +127,11 @@ export function getOrInsert<K, V>(map: Map<K, V>, key: K, defaultValue: V): V {
   }
   return map.get(key)!;
 }
+
+export function setupTracking(src: string, id: string) {
+  const script = document.createElement("script");
+  script.setAttribute("defer", "defer");
+  script.setAttribute("src", src);
+  script.setAttribute("data-website-id", src);
+  document.body.append(script);
+}
