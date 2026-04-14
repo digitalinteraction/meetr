@@ -132,6 +132,6 @@ export function setupTracking(src: string, id: string) {
   const script = document.createElement("script");
   script.setAttribute("defer", "defer");
   script.setAttribute("src", src);
-  script.setAttribute("data-website-id", src);
+  script.dataset.websiteId = id;
   document.body.append(script);
 }

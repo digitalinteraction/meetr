@@ -2,7 +2,7 @@
 
 Notable changes to the project are documented here.
 
-## 0.2.7
+## 0.2.7 - 0.2.8
 
 - add umami metrics config
 
