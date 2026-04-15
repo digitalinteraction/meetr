@@ -27,10 +27,10 @@ interface NetworkConnection {
   target: NetworkNode;
 }
 
-const cell = 50;
+const cell = 40;
 const width = 1000;
 const height = 800;
-const strength = -900;
+const strength = -400;
 const viewbox = `${-width / 2} ${-height / 2} ${width} ${height}`;
 
 const simulation = shallowRef<d3.Simulation<NetworkNode, NetworkConnection>>();
