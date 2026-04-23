@@ -1,5 +1,6 @@
 import { getConfiguration } from "gruber";
 import fs from "node:fs";
+import process from "node:process";
 
 const pkg = JSON.parse(
   fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -101,6 +102,8 @@ const AppConfig = config.object({
 });
 
 export async function loadConfig(path: string | URL) {
+  if (fs.existsSync(".env")) process.loadEnvFile(".env");
+
   const value = await config.load(path, AppConfig);
 
   if (value.env !== "development") {

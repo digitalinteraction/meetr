@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import * as d3 from "d3";
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
-import type { ApiDashInfo } from "../api.ts";
+import type { ApiConnection, ApiDashInfo, ApiEventAttendee } from "../api.ts";
 import { getOrInsert } from "../lib.ts";
 
-const props = defineProps<{ dash: ApiDashInfo }>();
+const props = defineProps<{
+  connections: ApiConnection[];
+  attendees: ApiEventAttendee[];
+}>();
 
 interface NetworkNode {
   index?: number;
@@ -38,19 +41,17 @@ const simulation = shallowRef<d3.Simulation<NetworkNode, NetworkConnection>>();
 const nodes = ref<NetworkNode[]>([]);
 const lines = ref<NetworkConnection[]>([]);
 
-const color = d3.scaleOrdinal(d3.schemeCategory10);
-
 function setup() {
   simulation.value?.stop();
 
   const connections = new Map<number, Set<number>>();
-  for (const record of props.dash.connections) {
+  for (const record of props.connections) {
     getOrInsert(connections, record.user_id, new Set()).add(record.target_id);
     getOrInsert(connections, record.target_id, new Set()).add(record.user_id);
   }
 
   // diff the atendees and rendered nodes so they merge together rather than reset
-  for (const attendee of props.dash.attendees) {
+  for (const attendee of props.attendees) {
     const found = nodes.value.find((n) => n.id == attendee.user_id);
     const count = connections.get(attendee.user_id)?.size ?? 0;
     if (found) {
@@ -67,21 +68,39 @@ function setup() {
     }
   }
 
-  lines.value = props.dash.connections.map((record) => ({
+  lines.value = props.connections.map((record) => ({
     source: record.user_id as any,
     target: record.target_id as any,
   }));
 
-  // Create the simulation if not already created
-  simulation.value = d3
-    .forceSimulation(nodes.value)
-    .force(
-      "link",
-      d3.forceLink<NetworkNode, NetworkConnection>(lines.value).id((l) => l.id),
-    )
-    .force("charge", d3.forceManyBody().strength(strength))
-    .force("x", d3.forceX())
-    .force("y", d3.forceY());
+  if (!simulation.value) {
+    // …
+    // Create the simulation if not already created
+    simulation.value = d3
+      .forceSimulation(nodes.value)
+      .force(
+        "link",
+        d3
+          .forceLink<NetworkNode, NetworkConnection>(lines.value)
+          .id((l) => l.id),
+      )
+      .force("charge", d3.forceManyBody().strength(strength))
+      .force("x", d3.forceX())
+      .force("y", d3.forceY());
+  } else {
+    // …
+
+    // Update nodes
+    simulation.value.nodes(nodes.value);
+
+    // Update links
+    simulation.value
+      .force<d3.ForceLink<NetworkNode, NetworkConnection>>("link")
+      ?.links(lines.value);
+
+    // Restart but not to aggressively
+    simulation.value.alpha(0.1).restart();
+  }
 
   // The simulation updates the nodes/lines and trigger re-rendering
 }

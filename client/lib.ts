@@ -135,3 +135,30 @@ export function setupTracking(src: string, id: string) {
   script.dataset.websiteId = id;
   document.body.append(script);
 }
+
+export function useCounter(from: Date, to: Date, step: number) {
+  let current = ref(from.getTime());
+  let timer = ref();
+
+  function tick() {
+    console.log("tick", current.value);
+
+    current.value = Math.min(to.getTime(), current.value + step);
+
+    if (current.value >= to.getTime()) {
+      if (timer.value) clearInterval(timer.value);
+    }
+  }
+
+  onMounted(() => {
+    if (timer.value) clearInterval(timer.value);
+    timer.value = setInterval(tick, 1_000);
+  });
+
+  onUnmounted(() => {
+    if (timer.value) clearInterval(timer.value);
+    timer.value = undefined;
+  });
+
+  return computed(() => new Date(current.value));
+}

@@ -2,6 +2,11 @@
 
 Notable changes to the project are documented here.
 
+## next
+
+- improved the network vis stability
+- the server now loads `.env` files if found
+
 ## 0.2.7 - 0.2.8
 
 - add umami metrics config

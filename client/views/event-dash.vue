@@ -1,16 +1,11 @@
 <script lang="ts" setup>
-import {
-  computed,
-  onMounted,
-  ref,
-  shallowRef,
-  useTemplateRef,
-  watch,
-  watchEffect,
-} from "vue";
+import QrCode from "qrcodejs";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { apiClient, ApiError, type ApiDashInfo } from "../api.ts";
 import AppFooter from "../components/app-footer.vue";
+import LeaderboardRow from "../components/leaderboard-row.vue";
+import NetworkVis from "../components/network-vis.vue";
 import {
   getOrInsert,
   parseHashParams,
@@ -19,9 +14,6 @@ import {
   usePeriodic,
 } from "../lib.ts";
 import { eventRoute } from "../router.ts";
-import QrCode from "qrcodejs";
-import LeaderboardRow from "../components/leaderboard-row.vue";
-import NetworkVis from "../components/network-vis.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -73,11 +65,30 @@ const eventQr = computed(() => {
   );
 });
 
+//
+// Uncomment for counter animation …
+//
+
+// const counter = useCounter(
+//   //
+//   new Date("2026-04-15 09:00:00"),
+//   new Date("2026-04-15 15:00:00"),
+//   60_000 * 1,
+// );
+
+// const filteredConnections = computed(() => {
+//   return (dash.value?.connections ?? []).filter(
+//     (r) => new Date(r.created) < counter.value,
+//   );
+// });
+
+const filteredConnections = computed(() => dash.value?.connections ?? []);
+
 const leaderboard = computed(() => {
   if (!dash.value) return undefined;
 
   const connections = new Map<number, Set<number>>();
-  for (const record of dash.value.connections) {
+  for (const record of filteredConnections.value) {
     getOrInsert(connections, record.user_id, new Set()).add(record.target_id);
     getOrInsert(connections, record.target_id, new Set()).add(record.user_id);
   }
@@ -120,7 +131,12 @@ const leaderboard = computed(() => {
     <main v-else>
       <sidebar-layout side="right" sideWidth="25ch">
         <div class="eventDash-network">
-          <NetworkVis :dash="dash" @click="fetchData" />
+          <NetworkVis
+            :attendees="dash.attendees"
+            :connections="filteredConnections"
+            @click="fetchData"
+          />
+          <p style="text-align: center">{{ counter }}</p>
         </div>
 
         <div class="eventDash-sidebar">
