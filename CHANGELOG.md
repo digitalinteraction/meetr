@@ -2,10 +2,11 @@
 
 Notable changes to the project are documented here.
 
-## next
+## 0.2.10
 
 - improved the network vis stability
 - the server now loads `.env` files if found
+- update event profile copy
 
 ## 0.2.7 - 0.2.8
 
