@@ -60,6 +60,9 @@ export interface EventRecord {
   questions: QuestionRecord[];
 
   metadata: DatabaseMetadata;
+
+  start_time: Date | null;
+  end_time: Date | null;
 }
 
 export interface EventLabelRecord {
@@ -84,8 +87,10 @@ export interface ConnectionRecord {
   target_id: number;
   kind: "interest" | "met";
   metadata: DatabaseMetadata;
+  event_id: number | null;
 }
 
+// Join of users + attendance
 export interface EventAttendee {
   user_id: number;
   avatar_url: string | null;

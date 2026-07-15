@@ -9,16 +9,6 @@ import {
   ServerSentEventStream,
 } from "gruber";
 
-const methods = [
-  "GET",
-  "HEAD",
-  "POST",
-  "PUT",
-  "DELETE",
-  "OPTIONS",
-  "PATCH",
-] as const;
-
 function fromEntries(input: any) {
   const output: any = {};
   for (const [key, value] of input) {
@@ -134,24 +124,21 @@ export async function echoCommand() {
 
   const routes: RouteDefinition[] = [index, session, watch];
 
-  for (const method of methods) {
-    routes.push(
-      defineRoute({
-        method,
-        pathname: "/echo/*",
-        handler: ({ request }) => echo(request),
-      }),
-    );
+  routes.push(
+    defineRoute({
+      method: "*",
+      pathname: "/echo/*",
+      handler: ({ request }) => echo(request),
+    }),
+  );
 
-    routes.push(
-      defineRoute({
-        method,
-        pathname: "/session/:session/*",
-        handler: ({ params, request }) =>
-          emit((params as any).session, request),
-      }),
-    );
-  }
+  routes.push(
+    defineRoute({
+      method: "*",
+      pathname: "/session/:session/*",
+      handler: ({ params, request }) => emit((params as any).session, request),
+    }),
+  );
 
   const router = new FetchRouter({ routes, log: true });
 

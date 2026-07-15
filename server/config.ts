@@ -70,11 +70,11 @@ const AppConfig = config.object({
     }),
     issuer: config.string({
       variable: "JWT_ISSUER",
-      fallback: "vox",
+      fallback: "meetr",
     }),
     audience: config.string({
       variable: "JWT_AUDIENCE",
-      fallback: "vox",
+      fallback: "meetr",
     }),
   }),
   auth: config.object({
