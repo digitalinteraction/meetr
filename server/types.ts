@@ -24,11 +24,13 @@ export interface UserRecord {
   role: string; // job_title | subtitle ???
   bio: string;
   match_token: string;
+
+  password: string;
 }
 
-export type UserRecordWithPassword = UserRecord & {
-  password: string;
-};
+// export type UserRecordWithPassword = UserRecord & {
+//   password: string;
+// };
 
 export interface StringQuestionRecord {
   type: "string";
