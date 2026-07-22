@@ -148,10 +148,12 @@ function _returning(columns?: any[]) {
     : Postgres.clause``;
 }
 
-export class SelectQuery<T> {
+export class SelectQuery<T, K extends keyof T> implements PostgresQuery<
+  Pick<T, K>[]
+> {
   tableName;
   columns;
-  constructor(tableName: string, columns: (keyof T)[]) {
+  constructor(tableName: string, columns: K[]) {
     this.tableName = tableName;
     this.columns = columns;
   }
@@ -168,32 +170,7 @@ export class SelectQuery<T> {
     return this;
   }
 
-  // runQuery(sql: PostgresClient): Promise<T> {
-  //   throw new TypeError("TODO: …");
-  // }
-}
-
-export class SelectOne<T>
-  extends SelectQuery<T>
-  implements PostgresQuery<T | undefined>
-{
-  async runQuery(sql: PostgresClient): Promise<T | undefined> {
-    const [value = undefined] = await sql.execute<T>`
-      SELECT ${Postgres.escape(this.columns)}
-      FROM ${Postgres.escape(this.tableName)}
-      ${_where(this.clause)}
-      ${_orderBy(this.ordering)}
-      LIMIT 1
-    `;
-    return value;
-  }
-}
-
-export class SelectMany<T>
-  extends SelectQuery<T>
-  implements PostgresQuery<T[]>
-{
-  runQuery(sql: PostgresClient): Promise<T[]> {
+  runQuery(sql: PostgresClient): Promise<Pick<T, K>[]> {
     return sql.execute`
       SELECT ${Postgres.escape(this.columns)}
       FROM ${Postgres.escape(this.tableName)}
@@ -203,7 +180,10 @@ export class SelectMany<T>
   }
 }
 
-export class UpdateQuery<T, K extends keyof T> {
+// NOTE: postgres doesn't support ORDER BY for updates
+export class UpdateQuery<T, K extends keyof T = any> implements PostgresQuery<
+  Pick<T, K>[]
+> {
   tableName;
   constructor(tableName: string) {
     this.tableName = tableName;
@@ -221,7 +201,6 @@ export class UpdateQuery<T, K extends keyof T> {
     return this;
   }
 
-  // TODO: this needs to re-type the UpdateQuery
   columns: K[] = [];
   returning<L extends keyof T>(columns: L[]) {
     const newThis = this as any as UpdateQuery<T, L>;
@@ -229,21 +208,8 @@ export class UpdateQuery<T, K extends keyof T> {
     return newThis;
   }
 
-  //
-  // Postgres doesn't support this (I think?)
-  //
-  // ordering?: PostgresOrdering<keyof T>;
-  // orderBy(column: keyof T, direction: "ASC" | "DESC") {
-  //   this.ordering = { column, direction };
-  //   return this;
-  // }
-
-  _query(sql: PostgresClient) {
+  runQuery(sql: PostgresClient) {
     if (!this.clause) throw new TypeError("no clause");
-
-    const returning = this.columns
-      ? Postgres.clause`RETURNING ${Postgres.escape(this.columns)}`
-      : Postgres.clause``;
 
     return sql.execute<Pick<T, K>>`
       UPDATE ${Postgres.escape(this.tableName)}
@@ -254,43 +220,9 @@ export class UpdateQuery<T, K extends keyof T> {
   }
 }
 
-// This updates all that matches but only returns the first
-export class UpdateOne<T, K extends keyof T = keyof T>
-  extends UpdateQuery<T, K>
-  implements PostgresQuery<Pick<T, K> | undefined>
-{
-  async runQuery(sql: PostgresClient): Promise<Pick<T, K> | undefined> {
-    const [result = undefined] = await this._query(sql);
-    return result;
-  }
-}
-
-export class UpdateMany<T, K extends keyof T = keyof T>
-  extends UpdateQuery<T, K>
-  implements PostgresQuery<Pick<T, K>[]>
-{
-  async runQuery(sql: PostgresClient): Promise<Pick<T, K>[]> {
-    return this._query(sql);
-  }
-}
-
-// export class UpdateMany<
-//   T,
-//   K extends keyof T = keyof T,
-// > implements PostgresQuery<Pick<T, K>[]> {
-//   query;
-//   constructor(tableName: string) {
-//     this.query = new UpdateQuery<T, K>(tableName);
-//   }
-
-//   get set () {
-//     return this.query.set
-//   }
-
-//   runQuery(sql: PostgresClient): Promise<Pick<T, K>[]> {}
-// }
-
-export class InsertQuery<T, K extends keyof T> {
+export class InsertQuery<T, K extends keyof T = any> implements PostgresQuery<
+  Pick<T, K>[]
+> {
   tableName;
   constructor(tableName: string) {
     this.tableName = tableName;
@@ -309,7 +241,7 @@ export class InsertQuery<T, K extends keyof T> {
     return newThis;
   }
 
-  _query(sql: PostgresClient) {
+  async runQuery(sql: PostgresClient) {
     return sql.execute<Pick<T, K>>`
       INSERT INTO ${Postgres.escape(this.tableName)}
       VALUES ${Postgres.escape(this.#values)}
@@ -318,27 +250,9 @@ export class InsertQuery<T, K extends keyof T> {
   }
 }
 
-export class InsertOne<T, K extends keyof T = keyof T>
-  extends InsertQuery<T, K>
-  implements PostgresQuery<Pick<T, K>>
-{
-  async runQuery(sql: PostgresClient): Promise<Pick<T, K>> {
-    const [value] = await this._query(sql);
-    if (!value) throw new Error("insert failed");
-    return value;
-  }
-}
-
-export class InsertMany<T, K extends keyof T = keyof T>
-  extends InsertQuery<T, K>
-  implements PostgresQuery<Pick<T, K>[]>
-{
-  async runQuery(sql: PostgresClient): Promise<Pick<T, K>[]> {
-    return this._query(sql);
-  }
-}
-
-export class DeleteQuery<T, K extends keyof T> {
+export class DeleteQuery<T, K extends keyof T = any> implements PostgresQuery<
+  Pick<T, K>[]
+> {
   tableName;
   constructor(tableName: string) {
     this.tableName = tableName;
@@ -357,33 +271,14 @@ export class DeleteQuery<T, K extends keyof T> {
     return newThis;
   }
 
-  _query(sql: PostgresClient) {
+  runQuery(sql: PostgresClient): Promise<Pick<T, K>[]> {
     if (!this.clause) throw new TypeError("no clause");
 
     return sql.execute<Pick<T, K>>`
       DELETE FROM ${Postgres.escape(this.tableName)}
       WHERE ${this.clause}
+      ${_returning(this.columns)}
     `;
-  }
-}
-
-// Just returns the first deleted record
-export class DeleteOne<T, K extends keyof T = keyof T>
-  extends DeleteQuery<T, K>
-  implements PostgresQuery<Pick<T, K> | undefined>
-{
-  async runQuery(sql: PostgresClient): Promise<Pick<T, K> | undefined> {
-    const [record = undefined] = await this._query(sql);
-    return record;
-  }
-}
-
-export class DeleteMany<T, K extends keyof T = keyof T>
-  extends DeleteQuery<T, K>
-  implements PostgresQuery<Pick<T, K>[]>
-{
-  runQuery(sql: PostgresClient): Promise<Pick<T, K>[]> {
-    return this._query(sql);
   }
 }
 
@@ -405,40 +300,22 @@ export class Table<T> {
     return Object.keys(this.columns) as any;
   }
 
-  selectOne(): SelectOne<T>;
-  selectOne<K extends keyof T = keyof T>(columns?: K[]): SelectOne<Pick<T, K>>;
-  selectOne(columns?: any[]): SelectOne<any> {
-    return new SelectOne(this.name, columns ?? this.columnNames);
+  select(): SelectQuery<T, keyof T>;
+  select<K extends keyof T = keyof T>(columns?: K[]): SelectQuery<T, K>;
+  select(columns?: any[]): SelectQuery<any, any> {
+    return new SelectQuery(this.name, columns ?? this.columnNames);
   }
 
-  select(): SelectMany<T>;
-  select<K extends keyof T = keyof T>(columns?: K[]): SelectMany<Pick<T, K>>;
-  select(columns?: any[]): SelectMany<any> {
-    return new SelectMany(this.name, columns ?? this.columnNames);
+  update(): UpdateQuery<T> {
+    return new UpdateQuery(this.name);
   }
 
-  updateOne(): UpdateOne<T> {
-    return new UpdateOne(this.name);
+  insert(): InsertQuery<T> {
+    return new InsertQuery(this.name);
   }
 
-  update(): UpdateMany<T> {
-    return new UpdateMany(this.name);
-  }
-
-  insertOne(): InsertOne<T> {
-    return new InsertOne(this.name);
-  }
-
-  insert(): InsertMany<T> {
-    return new InsertMany(this.name);
-  }
-
-  deleteOne(): DeleteOne<T> {
-    return new DeleteOne(this.name);
-  }
-
-  delete(): DeleteMany<T> {
-    return new DeleteMany(this.name);
+  delete(): DeleteQuery<T> {
+    return new DeleteQuery(this.name);
   }
 }
 
@@ -450,7 +327,7 @@ const UsersTable = Table.define("users", {
 
 // prettier-ignore
 const query1 = UsersTable
-  .selectOne(["id", "created_at", "name"])
+  .select(["id", "created_at", "name"])
   .where` id = 42 `;
 
 // prettier-ignore
@@ -459,10 +336,10 @@ const query2 = UsersTable.select(["id", "created_at", "name"])
   .orderBy("id", "DESC");
 
 // prettier-ignore
-const query3 = UsersTable.updateOne()
+const query3 = UsersTable.update()
   .set({ name: 'Geoff Testington' })
   .where` id = 42 `
-  .returning(['id', 'name', 'created_at'])
+  .returning(['id'])
 
 // prettier-ignore
 const query4 = UsersTable.update()
