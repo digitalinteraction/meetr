@@ -3,8 +3,8 @@
 
   "compilerOptions": {
     "outDir": "dist",
-    "target": "ES2023",
-    "module": "NodeNext",
+    "target": "ESNext",
+    "module": "Preserve",
     "newLine": "lf",
     "stripInternal": true,
     "strict": true,
