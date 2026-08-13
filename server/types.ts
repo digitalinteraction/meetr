@@ -28,9 +28,9 @@ export interface UserRecord {
   password: string;
 }
 
-// export type UserRecordWithPassword = UserRecord & {
-//   password: string;
-// };
+export type UserRecordWithPassword = UserRecord & {
+  password: string;
+};
 
 export interface StringQuestionRecord {
   type: "string";
