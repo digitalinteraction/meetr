@@ -1,38 +1,33 @@
+import {
+  loader,
+  PostgresJsClient,
+  Structure,
+  Table,
+  type PostgresClient,
+} from "gruber";
 import postgres from "postgres";
 import { appConfig } from "./config.ts";
+import { loadMigrations, PostgresMigrator } from "./lib/mod.ts";
 import {
-  getPostgresMigrator,
-  loader,
-  Structure,
-  type SqlDependency,
-} from "gruber";
-import { getPostgres, type PostgresClient, Table } from "./lib/mod.ts";
-import {
-  type TaxonomyRecord,
-  type LabelRecord,
-  type UserRecord,
-  type EventRecord,
-  type EventLabelRecord,
   type AttendanceRecord,
   type ConnectionRecord,
+  type EventLabelRecord,
+  type EventRecord,
+  type LabelRecord,
+  type TaxonomyRecord,
+  type UserRecord,
 } from "./types.ts";
-
-export const useRawDatabase = loader<SqlDependency>(() => {
-  return postgres(appConfig.postgres.url.toString()) as any;
-});
-
-export const useDatabase = loader<PostgresClient>(() => {
-  return getPostgres(appConfig.postgres.url);
-});
-
-export const directory = new URL("./migrations/", import.meta.url);
 
 function getPostgresClient(url: URL) {
   const sql = postgres(url.toString());
-  return Object.assign(sql, {
-    [Symbol.asyncDispose]: () => sql.end(),
-  });
+  return new PostgresJsClient(sql as any);
 }
+
+export const useDatabase = loader<PostgresClient>(() => {
+  return getPostgresClient(appConfig.postgres.url);
+});
+
+export const directory = new URL("./migrations/", import.meta.url);
 
 export const Taxonomies = Table.define<TaxonomyRecord>("taxonomies", {
   id: Structure.number(),
@@ -128,12 +123,37 @@ export const Connections = Table.define<ConnectionRecord>("event_labels", {
   event_id: Structure.number(),
 });
 
-export async function runMigrations(direction: string) {
+export async function runMigrations(
+  direction: string,
+  dryRun = false,
+): Promise<any> {
   await using sql = getPostgresClient(appConfig.postgres.url);
 
-  const migrator = getPostgresMigrator({ sql: sql as any, directory });
+  const migrator = new PostgresMigrator(
+    sql,
+    await loadMigrations(new URL("./migrations/", import.meta.url)),
+  );
 
-  if (direction === "up") await migrator.up();
-  else if (direction === "down") await migrator.down();
-  else throw new Error("Unknown direction <up|down>");
+  if (dryRun) {
+    const applied = await migrator.getAppliedRecords();
+
+    const todo =
+      direction === "down"
+        ? migrator.findReversions(applied)
+        : migrator.findPending(applied);
+
+    if (todo.length > 0) {
+      console.log("todo");
+      for (const r of todo) console.log(" -", r.name);
+    } else {
+      console.log("nothing todo");
+    }
+
+    return;
+  }
+
+  if (direction === "up") return migrator.up();
+  if (direction === "down") return migrator.down();
+
+  throw new Error("Invalid direction <up|down>");
 }

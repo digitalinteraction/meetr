@@ -4,7 +4,7 @@
   "compilerOptions": {
     "outDir": "dist",
     "target": "ESNext",
-    "module": "Preserve",
+    "module": "NodeNext",
     "newLine": "lf",
     "stripInternal": true,
     "strict": true,

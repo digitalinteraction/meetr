@@ -31,12 +31,17 @@ cli.command(
   "migrate <direction>",
   "Run database migrations",
   (yargs) =>
-    yargs.positional("direction", {
-      type: "string",
-      choices: ["up", "down"],
-      demandOption: true,
-    }),
-  (args) => runMigrations(args.direction),
+    yargs
+      .positional("direction", {
+        type: "string",
+        choices: ["up", "down"],
+        demandOption: true,
+      })
+      .option("dryRun", {
+        type: "boolean",
+        default: false,
+      }),
+  (args) => runMigrations(args.direction, args.dryRun),
 );
 
 cli.command(
