@@ -3,6 +3,7 @@ import {
   AuthorizationService,
   JoseTokens,
   MemoryStore,
+  type PostgresClient,
   type Store,
   type TokenService,
   getTerminator,
@@ -12,6 +13,7 @@ import * as jose from "jose";
 import * as Minio from "minio";
 
 import { appConfig } from "../config.ts";
+import { getPostgresClient } from "../database.ts";
 
 export const terminator = getTerminator({
   timeout: appConfig.env === "development" ? 0 : 5_000,
@@ -35,4 +37,8 @@ export const useS3 = loader<Minio.Client>(() => {
     accessKey: appConfig.s3.accessKey,
     secretKey: appConfig.s3.secretKey,
   });
+});
+
+export const useDatabase = loader<PostgresClient>(() => {
+  return getPostgresClient(appConfig.postgres.url);
 });

@@ -1,14 +1,14 @@
-import { definePostgresMigration } from "gruber";
+import { type PostgresClient, defineMigration } from "gruber";
 
-export default definePostgresMigration({
+export default defineMigration<PostgresClient>({
   async up(sql) {
-    await sql`
+    await sql.execute`
       ALTER TABLE users
         ADD COLUMN "password" VARCHAR(255) NOT NULL
     `;
   },
   async down(sql) {
-    await sql`
+    await sql.execute`
       ALTER TABLE events
         DROP COLUMN "password"
     `;

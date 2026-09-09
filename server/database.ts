@@ -1,33 +1,18 @@
-import {
-  loader,
-  PostgresJsClient,
-  Structure,
-  Table,
-  type PostgresClient,
-} from "gruber";
+import { PostgresJsClient, Structure, Table } from "gruber";
 import postgres from "postgres";
-import { appConfig } from "./config.ts";
-import { loadMigrations, PostgresMigrator } from "./lib/mod.ts";
-import {
-  type AttendanceRecord,
-  type ConnectionRecord,
-  type EventLabelRecord,
-  type EventRecord,
-  type LabelRecord,
-  type TaxonomyRecord,
-  type UserRecord,
-} from "./types.ts";
+import type { DatabaseMetadata, QuestionRecord } from "./types.ts";
 
-function getPostgresClient(url: URL) {
+export function getPostgresClient(url: URL) {
   const sql = postgres(url.toString());
   return new PostgresJsClient(sql as any);
 }
 
-export const useDatabase = loader<PostgresClient>(() => {
-  return getPostgresClient(appConfig.postgres.url);
-});
-
-export const directory = new URL("./migrations/", import.meta.url);
+export interface TaxonomyRecord {
+  id: number;
+  created: Date;
+  name: string;
+  icon: string | null;
+}
 
 export const Taxonomies = Table.define<TaxonomyRecord>("taxonomies", {
   id: Structure.number(),
@@ -35,6 +20,14 @@ export const Taxonomies = Table.define<TaxonomyRecord>("taxonomies", {
   name: Structure.string(),
   icon: Structure.nullable(Structure.string()),
 });
+
+export interface LabelRecord {
+  id: number;
+  created: Date;
+  name: string;
+  icon: string | null;
+  taxonomy_id: number;
+}
 
 export const Labels = Table.define<LabelRecord>("labels", {
   id: Structure.number(),
@@ -52,16 +45,28 @@ export const safeUserColumns = [
   "name",
 ] as const;
 
+export interface UserRecord {
+  id: number;
+  created: Date;
+  email: string;
+  avatar_url: string | null;
+  name: string;
+  bio: string;
+  match_token: string;
+  password: string;
+  pronouns: string;
+}
+
 export const Users = Table.define<UserRecord>("users", {
   id: Structure.number(),
   created: Structure.date(),
   email: Structure.string(),
   avatar_url: Structure.nullable(Structure.string()),
   name: Structure.string(),
-  role: Structure.string(),
   bio: Structure.string(),
   match_token: Structure.string(),
   password: Structure.string(),
+  pronouns: Structure.string(),
 });
 
 export const StringQuestion = Structure.object({
@@ -80,11 +85,26 @@ export const LabelQuestion = Structure.object({
   multiple: Structure.boolean(),
 });
 
+export interface EventRecord {
+  id: number;
+  created: Date;
+  slug: string;
+  name: string;
+  location: string;
+  organiser: string;
+  content: string;
+  questions: QuestionRecord[];
+
+  metadata: DatabaseMetadata;
+
+  start_time: Date | null;
+  end_time: Date | null;
+}
+
 export const Events = Table.define<EventRecord>("events", {
   id: Structure.number(),
   created: Structure.date(),
   slug: Structure.string(),
-  hero_url: Structure.string(),
   name: Structure.string(),
   location: Structure.string(),
   organiser: Structure.string(),
@@ -95,6 +115,13 @@ export const Events = Table.define<EventRecord>("events", {
   end_time: Structure.nullable(Structure.date()),
 });
 
+export interface EventLabelRecord {
+  id: number;
+  created: Date;
+  event_id: number;
+  label_id: number;
+}
+
 export const EventLabels = Table.define<EventLabelRecord>("event_labels", {
   id: Structure.number(),
   created: Structure.date(),
@@ -102,7 +129,15 @@ export const EventLabels = Table.define<EventLabelRecord>("event_labels", {
   label_id: Structure.number(),
 });
 
-export const Attendance = Table.define<AttendanceRecord>("event_labels", {
+export interface EventProfileRecord {
+  id: number;
+  created: Date;
+  user_id: number;
+  event_id: number;
+  answers: Record<string, unknown>;
+}
+
+export const EventProfile = Table.define<EventProfileRecord>("event_profiles", {
   id: Structure.number(),
   created: Structure.date(),
   event_id: Structure.number(),
@@ -110,7 +145,19 @@ export const Attendance = Table.define<AttendanceRecord>("event_labels", {
   answers: Structure.any(),
 });
 
-export const Connections = Table.define<ConnectionRecord>("event_labels", {
+export interface ConnectionRecord {
+  id: number;
+  created: Date;
+  user_id: number;
+  target_id: number;
+  kind: "interest" | "met";
+  metadata: DatabaseMetadata;
+  event_id: number | null;
+
+  notes: string | null;
+}
+
+export const Connections = Table.define<ConnectionRecord>("connections", {
   id: Structure.number(),
   created: Structure.date(),
   user_id: Structure.number(),
@@ -121,39 +168,36 @@ export const Connections = Table.define<ConnectionRecord>("event_labels", {
   ]),
   metadata: Structure.any(),
   event_id: Structure.number(),
+  notes: Structure.nullable(Structure.string()),
 });
 
-export async function runMigrations(
-  direction: string,
-  dryRun = false,
-): Promise<any> {
-  await using sql = getPostgresClient(appConfig.postgres.url);
-
-  const migrator = new PostgresMigrator(
-    sql,
-    await loadMigrations(new URL("./migrations/", import.meta.url)),
-  );
-
-  if (dryRun) {
-    const applied = await migrator.getAppliedRecords();
-
-    const todo =
-      direction === "down"
-        ? migrator.findReversions(applied)
-        : migrator.findPending(applied);
-
-    if (todo.length > 0) {
-      console.log("todo");
-      for (const r of todo) console.log(" -", r.name);
-    } else {
-      console.log("nothing todo");
-    }
-
-    return;
-  }
-
-  if (direction === "up") return migrator.up();
-  if (direction === "down") return migrator.down();
-
-  throw new Error("Invalid direction <up|down>");
+export interface UserLinkRecord {
+  id: number;
+  created: Date;
+  value: string;
+  order: number;
 }
+
+export const UserLinks = Table.define<UserLinkRecord>("user_links", {
+  id: Structure.number(),
+  created: Structure.date(),
+  value: Structure.string(),
+  order: Structure.number(),
+});
+
+export interface ProfileLinkRecord {
+  id: number;
+  created: Date;
+  profile_id: number;
+  link_id: number;
+}
+
+export const ProfileLinks = Table.define<ProfileLinkRecord>(
+  "event_profile_links",
+  {
+    id: Structure.number(),
+    created: Structure.date(),
+    profile_id: Structure.number(),
+    link_id: Structure.number(),
+  },
+);

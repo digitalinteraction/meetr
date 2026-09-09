@@ -4,7 +4,7 @@ import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 import { outputConfig } from "./config.ts";
 import { runServer } from "./server.ts";
-import { runMigrations } from "./database.ts";
+import { runMigrations } from "./migrate.ts";
 import { useTokens } from "./lib/mod.ts";
 import { echoCommand } from "./hack.ts";
 
@@ -23,8 +23,11 @@ cli.command(
 cli.command(
   "serve",
   "Run the HTTP server",
-  (yargs) => yargs.option("port", { type: "number", default: 3000 }),
-  () => runServer(),
+  (yargs) =>
+    yargs
+      .option("port", { type: "number", default: 3000 })
+      .option("migrate", { type: "boolean", default: false }),
+  (args) => runServer(args),
 );
 
 cli.command(
@@ -34,7 +37,7 @@ cli.command(
     yargs
       .positional("direction", {
         type: "string",
-        choices: ["up", "down"],
+        choices: ["up", "down", "ls"],
         demandOption: true,
       })
       .option("dryRun", {

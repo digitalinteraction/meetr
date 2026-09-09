@@ -26,26 +26,24 @@ import vCard from "vcards-js";
 import { appConfig } from "./config.ts";
 
 import {
+  type ConnectionRecord,
+  type EventRecord,
+  type LabelRecord,
+  type TaxonomyRecord,
+  type UserRecord,
+} from "./database.ts";
+import {
   sanitiseEmailAddress,
   terminator,
   useAuthz,
   useBroker,
+  useDatabase,
   useEmail,
   useS3,
   useStore,
   useTokens,
 } from "./lib/mod.ts";
-import type {
-  AttendanceRecord,
-  ConnectionRecord,
-  EventAttendee,
-  EventRecord,
-  LabelRecord,
-  TaxonomyRecord,
-  UserRecord,
-  UserRecordWithPassword,
-} from "./types.ts";
-import { useDatabase } from "./database.ts";
+import type { EventAttendee } from "./types.ts";
 
 const SALT_ROUNDS = 10;
 
@@ -503,6 +501,10 @@ function cookie(token: string) {
 function expiredCookie() {
   return `${appConfig.auth.cookieName}=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly`;
 }
+
+export type UserRecordWithPassword = UserRecord & {
+  password: string;
+};
 
 async function checkUser(sql: SqlDependency, email: string, password: string) {
   const [record = null] = await sql<UserRecordWithPassword[]>`

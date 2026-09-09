@@ -12,11 +12,13 @@ These are the models that are persisted in the database
 ```
 Taxonomy { id, created, name, icon }
 Label { id, created, name, icon, taxonomy_id }
-User { id, created, email, avatar_url, name, role, bio, match_token, passwords }
+User { id, created, email, avatar_url, name, pronouns, bio, match_token, passwords }
 Event { id, created, slug, hero_url, name, location, organiser, content, questions, metadata, start_time, end_time }
 EventLabel { id, created, event_id, label_id }
-Attendance { id, created, user_id, event_id, answers }
-Connection { id, created, user_id, target_id, kind, metadata, event_id }
+EventProfile { id, created, user_id, event_id, answers }
+Connection { id, created, kind, user_id, target_id, event_id, metadata }
+UserLink { id, created, value, order }
+EventProfileLink { id, created, profile_id, link_id }
 ```
 
 Which are accessed through these routes

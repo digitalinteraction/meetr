@@ -23,6 +23,6 @@
     "noUncheckedSideEffectImports": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["server", "client"],
+  "include": ["server", "client", "vite.config.ts"],
   "exclude": ["node_modules"]
 }

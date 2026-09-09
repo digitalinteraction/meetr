@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "gruber": "^0.10.0-beta.1",
+    "gruber": "^0.10.0-beta.2",
     "jose": "^6.2.1",
     "marked": "^18.0.9",
     "minio": "^8.0.7",
