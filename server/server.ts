@@ -1,11 +1,9 @@
-import fs from "node:fs/promises";
 import stream from "node:stream";
 import webStream from "node:stream/web";
 
 import bcrypt from "bcrypt";
 import {
   assertRequestBody,
-  Cors,
   defineRoute,
   FetchRouter,
   getRequestBody,
@@ -19,12 +17,12 @@ import {
   trimIndentation,
   useRandom,
 } from "gruber";
-import { marked } from "marked";
 import sharp from "sharp";
 import vCard from "vcards-js";
 
 import { appConfig } from "./config.ts";
 
+import { authRoutes } from "./auth/routes.ts";
 import {
   type ConnectionRecord,
   type EventRecord,
@@ -32,62 +30,22 @@ import {
   type TaxonomyRecord,
   type UserRecord,
 } from "./database.ts";
+import { generalRotues } from "./general/routes.ts";
 import {
   sanitiseEmailAddress,
-  terminator,
   useAuthz,
   useBroker,
+  useCors,
   useDatabase,
   useEmail,
   useS3,
   useStore,
+  useTerminator,
   useTokens,
 } from "./lib/mod.ts";
 import type { EventAttendee } from "./types.ts";
 
 const SALT_ROUNDS = 10;
-
-const indexRoute = defineRoute({
-  method: "GET",
-  pathname: "/",
-  handler() {
-    return Response.json({
-      message: "ok",
-      meta: appConfig.meta,
-    });
-  },
-});
-
-const healthzRoute = defineRoute({
-  method: "GET",
-  pathname: "/healthz",
-  handler: () => terminator.getResponse(),
-});
-
-async function renderMarkdown(input: string) {
-  return await marked(input);
-}
-
-const contentRoute = defineRoute({
-  method: "GET",
-  pathname: "/content/:slug",
-  async handler({ params }) {
-    try {
-      const file = await fs.readFile(
-        new URL(`./${params.slug}.md`, appConfig.content.directory),
-        "utf8",
-      );
-      return new Response(await renderMarkdown(file), {
-        headers: { "Content-Type": "text/html" },
-      });
-    } catch (error) {
-      if (error instanceof Error) {
-        console.log(error);
-      }
-      throw HTTPError.notFound();
-    }
-  },
-});
 
 async function getUser(sql: SqlDependency, userId: number) {
   const [user = null] = await sql<UserRecord[]>`
@@ -908,9 +866,10 @@ const eventDash = defineRoute({
 });
 
 const routes = [
-  indexRoute,
-  healthzRoute,
-  contentRoute,
+  ...generalRotues,
+  ...authRoutes,
+  // ...profileRoutes,
+
   eventDetailRoute,
   meRoute,
   registerRoute,
@@ -940,11 +899,8 @@ export async function runServer() {
 
   const sql = useDatabase();
   const store = useStore();
-
-  const cors = new Cors({
-    origins: [appConfig.client.url.origin],
-    credentials: true,
-  });
+  const terminator = useTerminator();
+  const cors = useCors() ?? undefined;
 
   const router = new FetchRouter({ routes, log: true, cors });
 
@@ -952,11 +908,9 @@ export async function runServer() {
     router.getResponse(r),
   );
 
-  // await terminator.waitForSignals();
+  await terminator.waitForSignals();
 
-  terminator.start(async () => {
-    await store.dispose();
-    await sql.end();
-    await server.stop();
-  });
+  await store.dispose();
+  await sql.dispose();
+  await server.stop();
 }

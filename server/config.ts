@@ -82,6 +82,14 @@ const AppConfig = config.object({
       variable: "AUTH_COOKIE",
       fallback: "meetr_session",
     }),
+    maxAge: config.number({
+      variable: "AUTH_MAX_AGE",
+      fallback: 30 * 24 * 60 * 60, // 30 days in seconds
+    }),
+    hashSecret: config.string({
+      variable: "AUTH_HASH_SECRET",
+      fallback: "not_secret",
+    }),
   }),
   content: config.object({
     directory: config.url({
@@ -99,6 +107,10 @@ const AppConfig = config.object({
     bucketName: config.string({ variable: "S3_BUCKET_NAME", fallback: "" }),
     cdnUrl: config.string({ variable: "S3_CDN_URL", fallback: "" }),
   }),
+
+  bcrypt: config.object({
+    rounds: config.number({ variable: "BCRYPT_ROUNDS", fallback: 10 }),
+  }),
 });
 
 export async function loadConfig(path: string | URL) {
@@ -112,6 +124,9 @@ export async function loadConfig(path: string | URL) {
     }
     if (value.jwt.secret === "not_secret") {
       throw new Error("jwt.secret not set");
+    }
+    if (value.auth.hashSecret === "not_secret") {
+      throw new Error("auth.hashSecret not set");
     }
   }
 

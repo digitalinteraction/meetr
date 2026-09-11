@@ -43,6 +43,8 @@ export const safeUserColumns = [
   "email",
   "avatar_url",
   "name",
+  "bio",
+  "pronouns",
 ] as const;
 
 export interface UserRecord {
