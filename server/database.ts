@@ -139,13 +139,16 @@ export interface EventProfileRecord {
   answers: Record<string, unknown>;
 }
 
-export const EventProfile = Table.define<EventProfileRecord>("event_profiles", {
-  id: Structure.number(),
-  created: Structure.date(),
-  event_id: Structure.number(),
-  user_id: Structure.number(),
-  answers: Structure.any(),
-});
+export const EventProfiles = Table.define<EventProfileRecord>(
+  "event_profiles",
+  {
+    id: Structure.number(),
+    created: Structure.date(),
+    event_id: Structure.number(),
+    user_id: Structure.number(),
+    answers: Structure.any(),
+  },
+);
 
 export interface ConnectionRecord {
   id: number;
@@ -178,6 +181,7 @@ export interface UserLinkRecord {
   created: Date;
   value: string;
   order: number;
+  user_id: number;
 }
 
 export const UserLinks = Table.define<UserLinkRecord>("user_links", {
@@ -185,6 +189,7 @@ export const UserLinks = Table.define<UserLinkRecord>("user_links", {
   created: Structure.date(),
   value: Structure.string(),
   order: Structure.number(),
+  user_id: Structure.number(),
 });
 
 export interface ProfileLinkRecord {

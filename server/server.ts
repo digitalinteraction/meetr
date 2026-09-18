@@ -44,6 +44,7 @@ import {
   useTokens,
 } from "./lib/mod.ts";
 import type { EventAttendee } from "./types.ts";
+import { eventRoutes } from "./events/routes.ts";
 
 const SALT_ROUNDS = 10;
 
@@ -265,92 +266,92 @@ async function getEventQuestionStructure(
   return Structure.object(options);
 }
 
-const attendRoute = defineRoute({
-  method: "POST",
-  pathname: "/events/:slug/attendance",
-  dependencies: {
-    authz: useAuthz,
-    sql: useDatabase,
-  },
-  async handler({ request, params, sql, authz }) {
-    const auth = await authz.assertUser(request, {
-      scope: "user:events",
-    });
-    const event = await getEventBySlug(sql, params.slug);
-    if (!event) throw HTTPError.notFound();
+// const attendRoute = defineRoute({
+//   method: "POST",
+//   pathname: "/events/:slug/attendance",
+//   dependencies: {
+//     authz: useAuthz,
+//     sql: useDatabase,
+//   },
+//   async handler({ request, params, sql, authz }) {
+//     const auth = await authz.assertUser(request, {
+//       scope: "user:events",
+//     });
+//     const event = await getEventBySlug(sql, params.slug);
+//     if (!event) throw HTTPError.notFound();
 
-    const answers = assertRequestBody(
-      await getEventQuestionStructure(sql, event),
-      await request.json(),
-    );
+//     const answers = assertRequestBody(
+//       await getEventQuestionStructure(sql, event),
+//       await request.json(),
+//     );
 
-    await clearAttendance(sql, event.id, auth.userId);
-    await createAttendance(sql, event.id, auth.userId, answers);
+//     await clearAttendance(sql, event.id, auth.userId);
+//     await createAttendance(sql, event.id, auth.userId, answers);
 
-    return new Response("ok");
-  },
-});
+//     return new Response("ok");
+//   },
+// });
 
-const unattendRoute = defineRoute({
-  method: "DELETE",
-  pathname: "/events/:slug/attendance",
-  dependencies: {
-    authz: useAuthz,
-    sql: useDatabase,
-  },
-  async handler({ request, params, sql, authz }) {
-    const auth = await authz.assertUser(request, {
-      scope: "user:events",
-    });
-    const event = await getEventBySlug(sql, params.slug);
-    if (!event) throw HTTPError.notFound();
+// const unattendRoute = defineRoute({
+//   method: "DELETE",
+//   pathname: "/events/:slug/attendance",
+//   dependencies: {
+//     authz: useAuthz,
+//     sql: useDatabase,
+//   },
+//   async handler({ request, params, sql, authz }) {
+//     const auth = await authz.assertUser(request, {
+//       scope: "user:events",
+//     });
+//     const event = await getEventBySlug(sql, params.slug);
+//     if (!event) throw HTTPError.notFound();
 
-    await clearAttendance(sql, event.id, auth.userId);
+//     await clearAttendance(sql, event.id, auth.userId);
 
-    return new Response("ok");
-  },
-});
+//     return new Response("ok");
+//   },
+// });
 
-const RegisterBody = Structure.object({
-  email: Structure.string(),
-  password: Structure.string(),
-  name: Structure.string(),
-  role: Structure.string(),
-  bio: Structure.string(),
-});
+// const RegisterBody = Structure.object({
+//   email: Structure.string(),
+//   password: Structure.string(),
+//   name: Structure.string(),
+//   role: Structure.string(),
+//   bio: Structure.string(),
+// });
 
-function getFormStrings<T extends string>(data: FormData, strings: T[]) {
-  const record: Record<T, string | null> = {} as any;
-  for (const key of strings) {
-    record[key] =
-      typeof data.get(key) === "string" ? (data.get(key) as string) : null;
-  }
-  return record;
-}
+// function getFormStrings<T extends string>(data: FormData, strings: T[]) {
+//   const record: Record<T, string | null> = {} as any;
+//   for (const key of strings) {
+//     record[key] =
+//       typeof data.get(key) === "string" ? (data.get(key) as string) : null;
+//   }
+//   return record;
+// }
 
-function randomMatchToken(length: number) {
-  const r = useRandom();
-  const characters =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let output = "";
-  for (let i = 0; i < length; i++) {
-    output += characters[Math.floor(Math.random() * length)];
-  }
-  return output;
-}
+// function randomMatchToken(length: number) {
+//   const r = useRandom();
+//   const characters =
+//     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+//   let output = "";
+//   for (let i = 0; i < length; i++) {
+//     output += characters[Math.floor(Math.random() * length)];
+//   }
+//   return output;
+// }
 
-async function getMatchToken(sql: SqlDependency) {
-  const records = await sql<{ token: string }[]>`
-    SELECT match_token as token FROM users
-  `;
-  const set = new Set(records.map((r) => r.token));
+// async function getMatchToken(sql: SqlDependency) {
+//   const records = await sql<{ token: string }[]>`
+//     SELECT match_token as token FROM users
+//   `;
+//   const set = new Set(records.map((r) => r.token));
 
-  for (let i = 0; i < 100; i++) {
-    const token = randomMatchToken(8);
-    if (!set.has(token)) return token;
-  }
-  throw new Error("Failed to randomly generate token");
-}
+//   for (let i = 0; i < 100; i++) {
+//     const token = randomMatchToken(8);
+//     if (!set.has(token)) return token;
+//   }
+//   throw new Error("Failed to randomly generate token");
+// }
 
 const registerRoute = defineRoute({
   method: "POST",
@@ -452,17 +453,17 @@ const updateProfileRoute = defineRoute({
   },
 });
 
-function cookie(token: string) {
-  return `${appConfig.auth.cookieName}=${token}; Max-Age=${30 * 24 * 60 * 60 * 1_000}; Path=/; HttpOnly`;
-}
+// function cookie(token: string) {
+//   return `${appConfig.auth.cookieName}=${token}; Max-Age=${30 * 24 * 60 * 60 * 1_000}; Path=/; HttpOnly`;
+// }
 
-function expiredCookie() {
-  return `${appConfig.auth.cookieName}=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly`;
-}
+// function expiredCookie() {
+//   return `${appConfig.auth.cookieName}=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly`;
+// }
 
-export type UserRecordWithPassword = UserRecord & {
-  password: string;
-};
+// export type UserRecordWithPassword = UserRecord & {
+//   password: string;
+// };
 
 async function checkUser(sql: SqlDependency, email: string, password: string) {
   const [record = null] = await sql<UserRecordWithPassword[]>`
@@ -868,6 +869,7 @@ const eventDash = defineRoute({
 const routes = [
   ...generalRotues,
   ...authRoutes,
+  ...eventRoutes,
   // ...profileRoutes,
 
   eventDetailRoute,
