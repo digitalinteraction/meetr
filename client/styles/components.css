@@ -1,0 +1,11 @@
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+
+  & > main {
+    flex: 1;
+    padding-inline: var(--s-1);
+  }
+}

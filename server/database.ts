@@ -21,8 +21,9 @@ export const useRawDatabase = loader<SqlDependency>(() => {
   return postgres(appConfig.postgres.url.toString()) as any;
 });
 
-export const useDatabase = loader<PostgresClient>(() => {
-  return getPostgres(appConfig.postgres.url);
+export const useDatabase = loader<SqlDependency>(() => {
+  return postgres(appConfig.postgres.url.toString()) as any;
+  // return getPostgres(appConfig.postgres.url);
 });
 
 export const directory = new URL("./migrations/", import.meta.url);

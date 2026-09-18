@@ -8,6 +8,7 @@ import MainLayout from "../components/main-layout.vue";
 import ProfileAnswers from "../components/profile-answers.vue";
 import ProfileRow from "../components/profile-row.vue";
 import SvgIcon from "../components/svg-icon.vue";
+import EventCard from "../components/event-card.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -146,8 +147,15 @@ const shareRoute = computed(() => ({
 <template>
   <MainLayout v-if="details && auth.loaded">
     <stack-layout space="s3">
+      <section v-if="!auth.profile || !isAttending" class="flow">
+        <h2>{{ text("event_detail.about_heading") }}</h2>
+        <p>{{ text("event_detail.about_text") }}</p>
+      </section>
+
+      <EventCard :event="details.event" />
+
       <section class="flow">
-        <h1>{{ details.event.name }}</h1>
+        <h2>{{ details.event.name }}</h2>
         <div class="flow" v-html="details.event.content"></div>
 
         <cluster-layout v-if="auth.profile && isAttending">
@@ -158,11 +166,6 @@ const shareRoute = computed(() => ({
             </icon-layout>
           </RouterLink>
         </cluster-layout>
-      </section>
-
-      <section v-if="!auth.profile || !isAttending" class="flow">
-        <h2>{{ text("event_detail.about_heading") }}</h2>
-        <p>{{ text("event_detail.about_text") }}</p>
       </section>
 
       <!-- Not authenticated -->

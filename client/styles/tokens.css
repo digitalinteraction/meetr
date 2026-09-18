@@ -1,0 +1,57 @@
+/* Alembic variables */
+:root {
+  --measure: 60ch;
+  --fillable: #8f8f8f;
+}
+
+:root {
+  /* https://typescale.com/ */
+  --font-size-scale: 1.333;
+
+  --size-xxxxl: calc(1rem * pow(var(--font-size-scale), 5));
+  --size-xxxl: calc(1rem * pow(var(--font-size-scale), 4));
+  --size-xxl: calc(1rem * pow(var(--font-size-scale), 3));
+  --size-xl: calc(1rem * pow(var(--font-size-scale), 2));
+  --size-l: calc(1rem * pow(var(--font-size-scale), 1));
+  --size-s: calc(1rem * pow(var(--font-size-scale), -1));
+  --size-xs: calc(1rem * pow(var(--font-size-scale), -2));
+
+  --border-thin: 1.5px;
+  --border-thick: var(--s-2);
+
+  --radius-large: 1em;
+  --radius-circle: 50%;
+  --radius-pill: 9999px;
+
+  --font-family-body: "Inter var", "Inter", "system-ui", "sans-serif";
+  --font-family-heading:
+    "Montserrat var", "Montserrat", "system-ui", "sans-serif";
+  --font-family-code: "SF Mono", ui-monospace, monospace;
+  --font-family-system:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+
+  --line-height-heading: 1;
+  --line-height-body: 1.4;
+
+  /* --color-canvas: white; */
+  /* --color-paint: black; */
+  --color-anchor: #0274e8;
+  --color-border: #a8a8c0;
+
+  --shadow-a: 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+/* Meetr */
+:root {
+  --meetr-white: white;
+  --meetr-off-white: #faf9f8;
+  --meetr-black: black;
+
+  --meetr-orange: #c54c00;
+  --meetr-teal: #0196a7;
+  --meetr-blue: #045b8a;
+  --meetr-navy: #1e3a5f;
+  --meetr-ice: #c1f0e0;
+  --meetr-gray: #64748a;
+}

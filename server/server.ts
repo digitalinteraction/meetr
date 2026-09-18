@@ -43,7 +43,6 @@ import type {
   LabelRecord,
   TaxonomyRecord,
   UserRecord,
-  UserRecordWithPassword,
 } from "./types.ts";
 import { useDatabase } from "./database.ts";
 
@@ -503,6 +502,10 @@ function cookie(token: string) {
 function expiredCookie() {
   return `${appConfig.auth.cookieName}=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly`;
 }
+
+type UserRecordWithPassword = UserRecord & {
+  password: string;
+};
 
 async function checkUser(sql: SqlDependency, email: string, password: string) {
   const [record = null] = await sql<UserRecordWithPassword[]>`

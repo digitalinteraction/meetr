@@ -13,13 +13,19 @@
 
     "update_heading": "Update Profile"
   },
+  "event_card": {
+    "date": "When",
+    "location": "Venue",
+    "organiser": "Hosted by",
+    "profiles": "Attending"
+  },
   "event_detail": {
     "details_heading": "Event details",
     "targets_heading": "People to meet",
     "targets_text": "Based on your answers, we think you should meet these people, keep checking back as more people create profiles",
     "no_targets": "Your suggestions will appear here when more people have signed up.",
 
-    "about_heading": "About Meetr",
+    "about_heading": "Welcome!",
     "about_text": "This event is using Meetr to help you find new people to meet and network with. Meetr is a prototype tool being developed by the NortHFutures digital health hub exploring how people network and engage with events.",
 
     "attendees_heading": "Event attendees",
