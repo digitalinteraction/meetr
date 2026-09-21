@@ -22,10 +22,10 @@ function namify(label: ApiLabel) {
 <template>
   <!-- Multiple choice -->
   <template v-if="true || question.multiple">
-    <div class="checkboxGroup">
-      <p class="checkboxGroup-label">{{ question.label }}</p>
+    <div class="field">
+      <p class="field-label">{{ question.label }}</p>
 
-      <p class="checkboxGroup-hint" v-if="question.hint">{{ question.hint }}</p>
+      <p class="field-hint" v-if="question.hint">{{ question.hint }}</p>
 
       <label v-for="label in taxonomy?.labels" class="checkbox">
         <input
@@ -34,7 +34,9 @@ function namify(label: ApiLabel) {
           :id="namify(label)"
           :value="label.id"
         />
-        {{ label.name }}
+        <span>
+          {{ label.name }}
+        </span>
       </label>
     </div>
   </template>

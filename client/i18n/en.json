@@ -1,7 +1,10 @@
 {
   "general": {
     "or": "Or",
-    "not_selected": "Please select"
+    "not_selected": "Please select",
+    "app_title": "Meetr",
+    "app_strapline": "Let's connect",
+    "back": "Go back"
   },
   "home": {
     "title": "Hello World!",
@@ -24,9 +27,6 @@
     "targets_heading": "People to meet",
     "targets_text": "Based on your answers, we think you should meet these people, keep checking back as more people create profiles",
     "no_targets": "Your suggestions will appear here when more people have signed up.",
-
-    "about_heading": "Welcome!",
-    "about_text": "This event is using Meetr to help you find new people to meet and network with. Meetr is a prototype tool being developed by the NortHFutures digital health hub exploring how people network and engage with events.",
 
     "attendees_heading": "Event attendees",
     "attendees_text": "Here is everyone else attending the event, keep checking back as more people create profiles",
@@ -85,13 +85,14 @@
   },
   "login": {
     "title": "Log in",
-    "text": "Use this page to log in to your existing Meetr account",
-    "email_label": "Email address",
-    "email_hint": "Your work email address that you signed up with",
+    "text": "Use this page to log in to your existing Meetr account.",
+    "email_label": "Email",
+    "email_hint": "",
     "password_label": "Password",
     "password_hint": "",
     "submit_action": "Log in",
-    "forgot_action": "Forgotten password?"
+    "forgot_action": "Forgotten password?",
+    "register_action": "Don't have an account?"
   },
   "forgot": {
     "title": "Forgotten password",
@@ -128,5 +129,11 @@
     "loading": "Loading…",
     "network_heading": "Live Network",
     "leaderboard_heading": "Leaderboard"
+  },
+  "event_landing": {
+    "title": "Welcome!",
+    "text": "This event is using Meetr to help you find new people to meet and network with. Meetr is a prototype tool being developed by the NortHFutures digital health hub exploring how people network and engage with events.",
+    "login_action": "Sign in",
+    "register_action": "Create a Meetr account"
   }
 }

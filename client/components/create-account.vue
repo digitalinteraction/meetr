@@ -60,13 +60,24 @@ const loginRoute = computed(() => ({
     redirect: route.fullPath,
   },
 }));
+
+const avatar = ref<string>();
+function onPicture(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (avatar.value) URL.revokeObjectURL(avatar.value);
+  if (input.files?.[0] instanceof File) {
+    avatar.value = URL.createObjectURL(input.files[0]);
+  }
+}
 </script>
 
 <template>
   <stack-layout>
     <section class="flow">
-      <h1>{{ text("create_account.title") }}</h1>
-      <p>{{ text("create_account.text") }}</p>
+      <header>
+        <h1>{{ text("create_account.title") }}</h1>
+        <p>{{ text("create_account.text") }}</p>
+      </header>
 
       <p class="formIssue" v-if="errorText">
         {{ errorText }}
@@ -77,6 +88,29 @@ const loginRoute = computed(() => ({
     </section>
 
     <form @submit.prevent="onSubmit">
+      <cluster-layout align="center" justify="stretch" space="s-1">
+        <img v-if="avatar" :src="avatar" class="avatarPreview" />
+
+        <label for="profilePic" class="field">
+          <span class="field-label">
+            {{ text("create_account.avatar_label") }}
+          </span>
+          <span class="field-hint">
+            {{ text("create_account.avatar_hint") }}
+          </span>
+          <input
+            type="file"
+            accept="image/png, image/jpeg"
+            name="avatar"
+            id="profilePic"
+            captue="user"
+            autocomplete="photo"
+            required
+            @input="onPicture"
+          />
+        </label>
+      </cluster-layout>
+
       <label for="fullName" class="field">
         <span class="field-label">
           {{ text("create_account.name_label") }}
@@ -88,6 +122,13 @@ const loginRoute = computed(() => ({
           required
           autocomplete="name"
         />
+      </label>
+
+      <label for="biography" class="field">
+        <span class="field-label">
+          {{ text("create_account.bio_label") }}
+        </span>
+        <textarea name="bio" id="biography" cols="5" required></textarea>
       </label>
 
       <label for="emailAddress" class="field">
@@ -116,31 +157,6 @@ const loginRoute = computed(() => ({
         />
       </label>
 
-      <label for="profilePic" class="field">
-        <span class="field-label">
-          {{ text("create_account.avatar_label") }}
-        </span>
-        <span class="field-hint">
-          {{ text("create_account.avatar_hint") }}
-        </span>
-        <input
-          type="file"
-          accept="image/png, image/jpeg"
-          name="avatar"
-          id="profilePic"
-          captue="user"
-          autocomplete="photo"
-          required
-        />
-      </label>
-
-      <label for="biography" class="field">
-        <span class="field-label">
-          {{ text("create_account.bio_label") }}
-        </span>
-        <textarea name="bio" id="biography" cols="5" required></textarea>
-      </label>
-
       <div class="consentText">
         <ApiContent slug="consent">
           {{ text("create_account.consent_text") }}
@@ -152,17 +168,14 @@ const loginRoute = computed(() => ({
         <span>{{ text("create_account.consent_action") }}</span>
       </label>
 
-      <cluster-layout space="s-1">
+      <menu-layout space="s-1">
         <button type="submit" :disabled="isDisabled">
-          <cluster-layout align="center" space="s-2">
+          <icon-layout>
             <LoadingSpinner v-if="isDisabled" />
             {{ text("create_account.submit_action") }}
-          </cluster-layout>
+          </icon-layout>
         </button>
-        <!-- <button type="reset">
-          {{ text("create_account.reset_action") }}
-        </button> -->
-      </cluster-layout>
+      </menu-layout>
     </form>
   </stack-layout>
 </template>
@@ -172,5 +185,15 @@ const loginRoute = computed(() => ({
   font-size: 0.8rem;
   margin-block-start: var(--s0);
   margin-block-end: calc(var(--s-2) * -1);
+}
+
+.avatarPreview {
+  width: 4em;
+  height: 4em;
+  border-radius: var(--radius-circle);
+}
+
+.field[for="profilePic"] {
+  flex: 1;
 }
 </style>

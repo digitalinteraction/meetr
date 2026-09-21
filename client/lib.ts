@@ -42,11 +42,13 @@ export const auth = ref<ApiAuth>({
 // TODO: should this use onMounted ??
 export function fetchAuth() {
   auth.value.loaded = false;
-  auth.value.loading = apiClient.getSelf().then((profile) => {
+  const prom = apiClient.getSelf().then((profile) => {
     auth.value.profile = profile;
     auth.value.loaded = true;
     auth.value.loading = null;
   });
+  auth.value.loading = prom;
+  return prom;
 }
 
 export function useAuth() {

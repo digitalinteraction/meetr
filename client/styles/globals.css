@@ -20,6 +20,7 @@ h3 {
 }
 
 :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--meetr-navy);
   font-family: var(--font-family-heading);
   font-weight: var(--font-weight-heading);
   line-height: var(--line-height-heading);
@@ -57,4 +58,55 @@ dt {
 }
 dd {
   font-weight: 600;
+}
+
+hr {
+  margin-block: var(--s2);
+  border: none;
+  border-bottom: var(--border-thin) dashed var(--color-border);
+}
+
+.flow > * + * {
+  margin-block-start: var(--flow, 1em);
+}
+
+button,
+.as-button {
+  border: none;
+  background-color: var(--meetr-teal);
+  font-family: var(--font-family-body);
+  color: var(--meetr-white);
+  padding: var(--s-1) var(--s2);
+  line-height: 1.4;
+  border-radius: var(--radius-regular);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+:is(button, .as-button).is-text {
+  background: #d3e6e8;
+  text-decoration: underline;
+  color: var(--meetr-black);
+}
+
+:is(button, .as-button):has(> icon-layout) {
+  padding-inline-start: 2em;
+  position: relative;
+}
+:is(button, .as-button) > icon-layout svg {
+  position: absolute;
+  left: 0.3em;
+}
+
+menu-layout {
+  display: flex;
+  gap: var(--s-1);
+}
+
+@media (max-width: 640px) {
+  menu-layout {
+    flex-direction: column;
+    text-align: center;
+  }
 }

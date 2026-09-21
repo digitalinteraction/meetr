@@ -11,18 +11,34 @@ const homeRoute = { name: "home" };
 </script>
 
 <template>
-  <Navbar :home="homeRoute">
-    <template v-if="$slots.title">
-      <span>
-        /
-        <slot name="title"></slot>
-      </span>
-    </template>
-  </Navbar>
-  <main>
-    <center-layout :max="size ?? 'var(--measure)'">
-      <slot></slot>
-    </center-layout>
-  </main>
-  <AppFooter />
+  <div class="mainLayout">
+    <Navbar :home="homeRoute">
+      <template v-if="$slots.title">
+        <span>
+          /
+          <slot name="title"></slot>
+        </span>
+      </template>
+    </Navbar>
+    <main>
+      <center-layout :max="size ?? 'var(--measure)'">
+        <slot></slot>
+      </center-layout>
+    </main>
+    <AppFooter />
+  </div>
 </template>
+
+<style>
+.mainLayout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+
+  & > main {
+    flex: 1;
+    padding-inline: var(--s-1);
+  }
+}
+</style>

@@ -39,6 +39,8 @@ export interface ApiEvent {
   organiser: string;
   content: string;
   questions: ApiQuestion[];
+  start_time: string | null;
+  end_time: string | null;
 
   metadata: ApiMetadata;
 }

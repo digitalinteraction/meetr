@@ -1,37 +1,47 @@
+<script lang="ts" setup>
+import { computed } from "vue";
+import type { ApiEvent, ApiEventDetails } from "../api.ts";
+import { useI18n } from "../lib.ts";
+import SvgIcon from "./svg-icon.vue";
+
+const props = defineProps<{ details: ApiEventDetails }>();
+
+const text = useI18n("event_card");
+
+const dateFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+});
+
+const eventDate = computed(() => {
+  if (!props.details.event.start_time) return null;
+  return dateFormat.format(new Date(props.details.event.start_time));
+});
+</script>
+
 <template>
   <div class="eventCard">
     <header>
       <icon-layout>
-        <svg-icon name="event" />
-        {{ event.name }}
+        <SvgIcon name="event" />
+        {{ details.event.name }}
       </icon-layout>
     </header>
     <dl>
-      <dt>{{ text("date") }}</dt>
-      <dd>TODO: …</dd>
+      <dt v-if="eventDate">{{ text("date") }}</dt>
+      <dd v-if="eventDate">{{ eventDate }}</dd>
       <dt>{{ text("location") }}</dt>
-      <dd>{{ event.location }}</dd>
+      <dd>{{ details.event.location }}</dd>
       <dt>{{ text("profiles") }}</dt>
-      <dd>TODO: …</dd>
+      <dd>{{ details.attendees.length }} attendees</dd>
     </dl>
     <footer>
-      <template v-if="event.organiser">
+      <template v-if="details.event.organiser">
         {{ text("organiser") }}
-        {{ event.organiser }}
+        {{ details.event.organiser }}
       </template>
     </footer>
   </div>
 </template>
-
-<script lang="ts" setup>
-import type { ApiEvent } from "../api.ts";
-import { useI18n } from "../lib.ts";
-import SvgIcon from "./svg-icon.vue";
-
-defineProps<{ event: ApiEvent }>();
-
-const text = useI18n("event_card");
-</script>
 
 <style>
 .eventCard {
@@ -45,19 +55,20 @@ const text = useI18n("event_card");
   }
 
   & > header {
-    background-color: var(--meetr-navy);
-    color: var(--meetr-ice);
+    background-color: var(--meetr-blue);
+    color: var(--meetr-white);
     font-size: var(--size-xl);
     line-height: var(--line-height-heading);
 
     font-family: var(--font-family-heading);
     font-weight: 600;
   }
-  & > dt {
+  & dt {
     color: var(--meetr-gray);
   }
   & > footer {
-    margin-block-start: var(--s0);
+    font-size: var(--size-s);
+    color: var(--meetr-gray);
   }
 
   & dd {

@@ -27,7 +27,7 @@
     "yargs": "^18.0.0"
   },
   "devDependencies": {
-    "@openlab/alembic": "^0.3.3",
+    "@openlab/alembic": "^0.4.0",
     "@types/bcrypt": "^6.0.0",
     "@types/d3": "^7.4.3",
     "@types/node": "^24.12.0",

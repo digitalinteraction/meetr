@@ -7,6 +7,7 @@ import CreateAccount from "../components/create-account.vue";
 import MainLayout from "../components/main-layout.vue";
 import SvgIcon from "../components/svg-icon.vue";
 import { fetchAuth, useAuth, useEventDetails, useI18n } from "../lib.js";
+import SlimLayout from "../components/slim-layout.vue";
 
 const text = useI18n();
 const auth = useAuth();
@@ -34,7 +35,7 @@ function onAttend() {
 </script>
 
 <template>
-  <MainLayout v-if="auth.loaded">
+  <SlimLayout v-if="auth.loaded">
     <stack-layout space="s3">
       <p class="backButton">
         <RouterLink :to="eventRoute">
@@ -54,5 +55,5 @@ function onAttend() {
 
       <!-- <Debug :value="auth.profile" /> -->
     </stack-layout>
-  </MainLayout>
+  </SlimLayout>
 </template>

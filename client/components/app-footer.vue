@@ -5,7 +5,7 @@ const appVersion = __APP_VERSION__;
 
 <template>
   <footer class="appFooter">
-    <cluster-layout space="s-1" align="center" justify="center">
+    <cluster-layout space="s-2" align="center" justify="center">
       <span>
         Made by <a href="https://openlab.ncl.ac.uk">Open Lab</a> for
       </span>
@@ -29,6 +29,11 @@ const appVersion = __APP_VERSION__;
   font-style: italic;
   opacity: 0.8;
   padding: 1em;
+  font-size: var(--size-s);
+
+  & img {
+    height: 1.2em;
+  }
 }
 .appInfo {
   font-family: var(--font-mono);

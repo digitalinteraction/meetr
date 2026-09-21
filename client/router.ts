@@ -12,6 +12,7 @@ import EventProfile from "./views/event-profile.vue";
 import EventRegister from "./views/event-register.vue";
 import ForgottenPassword from "./views/forgotten-password.vue";
 import LogIn from "./views/log-in.vue";
+import Register from "./views/register.vue";
 
 const routes: RouteRecordRaw[] = [
   {
@@ -26,16 +27,15 @@ const routes: RouteRecordRaw[] = [
     props: true,
   },
   {
-    ...registerRoute(),
-    path: "/event/:event_slug/register",
-    component: EventRegister,
-    props: true,
-  },
-  {
     name: "profile",
     path: "/event/:event_slug/profile/:user_id",
     component: EventProfile,
     props: true,
+  },
+  {
+    ...registerRoute(),
+    path: "/register",
+    component: Register,
   },
   {
     name: "login",
@@ -69,9 +69,14 @@ export function eventRoute(slug?: string) {
   if (slug) r.params = { event_slug: slug };
   return r;
 }
-export function registerRoute(slug?: string) {
+export function registerRoute(event?: string | null) {
   const r: RouteLocationRaw = { name: "register" };
-  if (slug) r.params = { event_slug: slug };
+  if (event) r.query = { event: event };
+  return r;
+}
+export function loginRoute(event?: string | null) {
+  const r: RouteLocationRaw = { name: "login" };
+  if (event) r.query = { event: event };
   return r;
 }
 

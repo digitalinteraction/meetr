@@ -1,0 +1,20 @@
+.field {
+  & .field-label {
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--meetr-gray);
+    margin-block-end: var(--s-4);
+    font-size: var(--size-s);
+  }
+
+  & :is(input, textarea, select) {
+    border: var(--border-thin) solid var(--color-border);
+    padding: var(--s-1);
+    border-radius: var(--radius-regular);
+    font-family: var(--font-family-system);
+  }
+}
+
+form > cluster-layout:last-child {
+  margin-block-start: var(--s1);
+}

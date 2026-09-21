@@ -1,16 +1,20 @@
 <script lang="ts" setup>
-import { onMounted, ref, watchEffect } from "vue";
-import { useRoute } from "vue-router";
+import { computed, ref, watchEffect } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
-import { apiClient } from "../api.ts";
-import MainLayout from "../components/main-layout.vue";
+import { apiClient, type ApiEventDetails } from "../api.ts";
+import SlimLayout from "../components/slim-layout.vue";
 import { appConfig } from "../config.ts";
 import { useAuth, useI18n } from "../lib.ts";
+import { eventRoute, registerRoute } from "../router.ts";
+import InlineEvent from "../components/inline-event.vue";
+import SvgIcon from "../components/svg-icon.vue";
 
 const text = useI18n("login");
 
 const error = ref<string>();
 const route = useRoute();
+const router = useRouter();
 const auth = useAuth();
 
 const forgotRoute = {
@@ -42,19 +46,53 @@ async function onSubmit(e: Event) {
   }
 }
 
+const eventId = computed(() => {
+  return typeof route.query.event === "string" ? route.query.event : null;
+});
+
+const event = ref<ApiEventDetails | null>(null);
+watchEffect(async () => {
+  if (!eventId.value) return;
+  event.value = await apiClient.getEvent(eventId.value);
+});
+
+const registerURL = computed(() => {
+  if (!eventId.value) return null;
+  return {
+    ...registerRoute(eventId.value),
+    query: route.query,
+  };
+});
+
 function finish() {
   const redir =
     getRedirect(route.query.redirect) ?? new URL("", appConfig.SELF_URL);
   location.href = redir.href;
 }
+
+// TODO: this is a hack
+function goToEvent(event: string) {
+  router.push(eventRoute(event));
+}
 </script>
 
 <template>
-  <MainLayout>
-    <stack-layout>
+  <SlimLayout>
+    <stack-layout space="s2">
+      <InlineEvent
+        :details="event"
+        v-if="event"
+        @click="goToEvent(event.event.slug)"
+      />
+
       <section class="section">
-        <h1>{{ text("title") }}</h1>
-        <p>{{ text("text") }}</p>
+        <h2>{{ text("title") }}</h2>
+        <p>
+          {{ text("text") }}
+          <RouterLink :to="registerURL" v-if="registerURL">
+            {{ text("register_action") }}
+          </RouterLink>
+        </p>
       </section>
 
       <form @submit.prevent="onSubmit">
@@ -70,20 +108,20 @@ function finish() {
           <input type="password" name="password" id="password" />
         </label>
 
-        <cluster-layout>
-          <button type="submit">
-            {{ text("submit_action") }}
+        <menu-layout>
+          <button type="submit" class="is-long">
+            <icon-layout>
+              {{ text("submit_action") }}
+            </icon-layout>
           </button>
-        </cluster-layout>
-
-        <hr />
-
-        <p>
-          <RouterLink :to="forgotRoute">
-            {{ text("forgot_action") }}
-          </RouterLink>
-        </p>
+        </menu-layout>
       </form>
+
+      <p>
+        <RouterLink :to="forgotRoute">
+          {{ text("forgot_action") }}
+        </RouterLink>
+      </p>
     </stack-layout>
-  </MainLayout>
+  </SlimLayout>
 </template>

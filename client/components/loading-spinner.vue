@@ -3,9 +3,7 @@ import SimpleIcon from "./simple-icon.vue";
 </script>
 
 <template>
-  <div class="loadingSpinner">
-    <SimpleIcon name="spinner" label="Loading..." />
-  </div>
+  <SimpleIcon name="loading" label="Loading..." class="loadingSpinner" />
 </template>
 
 <style>
@@ -19,8 +17,6 @@ import SimpleIcon from "./simple-icon.vue";
 }
 .loadingSpinner {
   line-height: 1;
-}
-.loadingSpinner svg {
   animation: loadingSpinnerSpin 1s linear 0s infinite;
 }
 </style>

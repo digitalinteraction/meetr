@@ -8,7 +8,8 @@ import MainLayout from "../components/main-layout.vue";
 import ProfileAnswers from "../components/profile-answers.vue";
 import ProfileRow from "../components/profile-row.vue";
 import SvgIcon from "../components/svg-icon.vue";
-import EventCard from "../components/event-card.vue";
+import EventLanding from "../components/event-landing.vue";
+import EventRegister from "../components/event-register.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -145,15 +146,20 @@ const shareRoute = computed(() => ({
 </script>
 
 <template>
-  <MainLayout v-if="details && auth.loaded">
+  <EventLanding
+    v-if="auth.loaded && !auth.profile && details"
+    :details="details"
+    :slug="props.event_slug"
+  />
+
+  <EventRegister
+    v-else-if="auth.loaded && auth.profile && !isAttending && details"
+    :details="details"
+    :slug="props.event_slug"
+  />
+
+  <MainLayout v-else-if="details && auth.loaded">
     <stack-layout space="s3">
-      <section v-if="!auth.profile || !isAttending" class="flow">
-        <h2>{{ text("event_detail.about_heading") }}</h2>
-        <p>{{ text("event_detail.about_text") }}</p>
-      </section>
-
-      <EventCard :event="details.event" />
-
       <section class="flow">
         <h2>{{ details.event.name }}</h2>
         <div class="flow" v-html="details.event.content"></div>
@@ -168,36 +174,7 @@ const shareRoute = computed(() => ({
         </cluster-layout>
       </section>
 
-      <!-- Not authenticated -->
-      <template v-if="!auth.profile">
-        <!--
-          Register form
-        -->
-        <section class="flow">
-          <h3>{{ text("event_detail.register_heading") }}</h3>
-          <p>{{ text("event_detail.register_text") }}</p>
-          <p>
-            <RouterLink :to="registerRoute" class="button">
-              {{ text("event_detail.register_action") }}
-            </RouterLink>
-          </p>
-        </section>
-
-        <!--
-          Log in form
-        -->
-        <section class="flow">
-          <h3>{{ text("event_detail.login_heading") }}</h3>
-          <p>{{ text("event_detail.login_text") }}</p>
-          <p>
-            <RouterLink :to="loginRoute" class="button">{{
-              text("event_detail.login_action")
-            }}</RouterLink>
-          </p>
-        </section>
-      </template>
-
-      <template v-else-if="auth.profile && isAttending">
+      <template v-if="auth.profile && isAttending">
         <section class="flow" v-if="people.met.length > 0">
           <h2>{{ text("event_detail.met_heading") }}</h2>
           <p>{{ text("event_detail.met_text") }}</p>
@@ -266,9 +243,6 @@ const shareRoute = computed(() => ({
           </p>
         </section>
       </template>
-
-      <!-- <Debug :value="details" label="event" /> -->
-      <!-- <Debug :value="auth.profile" label="profile" /> -->
     </stack-layout>
   </MainLayout>
 </template>

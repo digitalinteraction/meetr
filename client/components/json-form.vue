@@ -49,13 +49,14 @@ function onSubmit(e: Event) {
         :taxonomies="taxonomies"
       />
     </template>
-    <cluster-layout space="s-1">
+
+    <menu-layout space="s-1">
       <button type="submit" :disabled="disabled">
-        <cluster-layout align="center" space="s-2">
+        <icon-layout>
           <LoadingSpinner v-if="disabled" />
           {{ submitLabel }}
-        </cluster-layout>
+        </icon-layout>
       </button>
-    </cluster-layout>
+    </menu-layout>
   </form>
 </template>

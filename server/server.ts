@@ -138,7 +138,7 @@ async function getEventAttendees(sql: SqlDependency, eventId: number) {
 
 async function getEventBySlug(sql: SqlDependency, slug: string) {
   const [event = null] = await sql<EventRecord[]>`
-    SELECT id, created, slug, hero_url, name, location, organiser, content, questions, metadata
+    SELECT id, created, slug, hero_url, name, location, organiser, content, questions, start_time, end_time, metadata
     FROM events
     WHERE slug = ${slug}
   `;
@@ -196,7 +196,7 @@ const eventDetailRoute = defineRoute({
 
 async function getUserEvents(sql: SqlDependency, userId: number) {
   return sql<EventRecord[]>`
-    SELECT events.id, events.created, events.slug, events.hero_url, events.name, events.location, events.organiser, events.content, events.questions, events.metadata
+    SELECT events.id, events.created, events.slug, events.hero_url, events.name, events.location, events.organiser, events.content, events.questions, events.metadata, events.start_time, events.end_time
     FROM events
     INNER JOIN attendance ON attendance.event_id = events.id
     WHERE attendance.user_id = ${userId}
