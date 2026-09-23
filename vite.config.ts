@@ -6,7 +6,8 @@ import pkg from "./package.json" with { type: "json" };
 import { allCustomElements as alembicElements } from "@openlab/alembic";
 
 const customElements = new Set(alembicElements.keys());
-customElements.add("toolbar-layout");
+customElements.add("menu-layout");
+customElements.add("list-layout");
 
 const vueOptions: VueOptions = {
   template: {

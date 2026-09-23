@@ -10,6 +10,8 @@ import ProfileRow from "../components/profile-row.vue";
 import SvgIcon from "../components/svg-icon.vue";
 import EventLanding from "../components/event-landing.vue";
 import EventRegister from "../components/event-register.vue";
+import EventSubtitle from "../components/event-subtitle.vue";
+import ConnectCallout from "../components/connect-callout.vue";
 
 const props = defineProps<{ event_slug: string }>();
 
@@ -138,11 +140,6 @@ const loginRoute = computed(() => ({
     redirect: route.fullPath,
   },
 }));
-
-const shareRoute = computed(() => ({
-  name: "match",
-  params: { event_slug: props.event_slug },
-}));
 </script>
 
 <template>
@@ -158,91 +155,89 @@ const shareRoute = computed(() => ({
     :slug="props.event_slug"
   />
 
-  <MainLayout v-else-if="details && auth.loaded">
+  <MainLayout v-else-if="details && auth.profile && isAttending">
     <stack-layout space="s3">
-      <section class="flow">
-        <h2>{{ details.event.name }}</h2>
-        <div class="flow" v-html="details.event.content"></div>
+      <stack-layout space="s1">
+        <header class="pageHeader">
+          <h1>{{ details.event.name }}</h1>
+          <EventSubtitle :details="details" />
+        </header>
 
-        <cluster-layout v-if="auth.profile && isAttending">
-          <RouterLink :to="shareRoute" class="button">
-            <icon-layout>
-              <SvgIcon name="share" />
-              {{ text("event_detail.share_action") }}
-            </icon-layout>
-          </RouterLink>
-        </cluster-layout>
-      </section>
+        <ConnectCallout :event="event_slug" />
 
-      <template v-if="auth.profile && isAttending">
-        <section class="flow" v-if="people.met.length > 0">
+        <details class="eventDetail">
+          <summary>{{ text("event_detail.info_summary") }}</summary>
+          <div class="flow" v-html="details.event.content"></div>
+        </details>
+      </stack-layout>
+
+      <section class="flow" v-if="people.met.length > 0">
+        <div class="pageHeader">
           <h2>{{ text("event_detail.met_heading") }}</h2>
           <p>{{ text("event_detail.met_text") }}</p>
+        </div>
 
-          <stack-layout>
-            <ProfileRow
-              v-for="person in people.met"
-              :profile="person"
-              :event="details.event"
-              :to="profileRoute(person)"
-            />
-          </stack-layout>
-        </section>
+        <stack-layout>
+          <ProfileRow
+            v-for="person in people.met"
+            :profile="person"
+            :event="details.event"
+            :to="profileRoute(person)"
+          />
+        </stack-layout>
+      </section>
 
-        <section class="flow">
+      <section class="flow">
+        <div class="pageHeader">
           <h2>{{ text("event_detail.targets_heading") }}</h2>
           <p>{{ text("event_detail.targets_text") }}</p>
+        </div>
 
-          <blockquote v-if="people.targets.length === 0">
-            {{ text("event_detail.no_targets") }}
-          </blockquote>
+        <blockquote v-if="people.targets.length === 0">
+          {{ text("event_detail.no_targets") }}
+        </blockquote>
 
-          <stack-layout>
-            <ProfileRow
-              v-for="person in people.targets"
-              :profile="person"
-              :event="details.event"
-              :to="profileRoute(person)"
-            />
-          </stack-layout>
-        </section>
+        <list-layout>
+          <ProfileRow
+            v-for="person in people.targets"
+            :profile="person"
+            :event="details.event"
+            :to="profileRoute(person)"
+          />
+        </list-layout>
+      </section>
 
-        <section class="flow">
+      <section class="flow">
+        <div class="pageHeader">
           <h2>{{ text("event_detail.attendees_heading") }}</h2>
           <p>{{ text("event_detail.attendees_text") }}</p>
+        </div>
 
-          <blockquote v-if="people.everyone.length === 0">
-            {{ text("event_detail.no_attendees_text") }}
-          </blockquote>
+        <blockquote v-if="people.everyone.length === 0">
+          {{ text("event_detail.no_attendees_text") }}
+        </blockquote>
 
-          <stack-layout>
-            <ProfileRow
-              v-for="person in people.everyone"
-              :profile="person"
-              :event="details.event"
-              :to="profileRoute(person)"
-            />
-          </stack-layout>
-        </section>
+        <list-layout>
+          <ProfileRow
+            v-for="person in people.everyone"
+            :profile="person"
+            :event="details.event"
+            :to="profileRoute(person)"
+          />
+        </list-layout>
+      </section>
 
-        <section class="flow" v-if="details.profile">
+      <!-- <section class="flow" v-if="details.profile">
           <h2>My profile</h2>
           <p>Here is your profile for the event</p>
           <ProfileAnswers :details="details" :profile="details.profile" />
-        </section>
-      </template>
-
-      <template v-else-if="auth.profile && !isAttending">
-        <section class="flow">
-          <h2>{{ text("event_detail.attend_heading") }}</h2>
-          <p>{{ text("event_detail.attend_text") }}</p>
-          <p>
-            <RouterLink :to="registerRoute" class="button">
-              {{ text("event_detail.attend_action") }}
-            </RouterLink>
-          </p>
-        </section>
-      </template>
+        </section> -->
     </stack-layout>
   </MainLayout>
 </template>
+
+<style>
+.eventDetail {
+  background-color: var(--meetr-white);
+}
+</style>

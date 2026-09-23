@@ -62,12 +62,13 @@ export type FormSubmission = Record<string, string | number[]>;
 
 const taxonomies = ref<ApiTaxonomy[] | null>(null);
 
-export function useTaxonomies() {
-  onMounted(async () => {
-    if (taxonomies.value) return;
-    taxonomies.value = await apiClient.getTaxonomies();
-  });
+export async function _fetchTaxonomies() {
+  if (taxonomies.value) return;
+  taxonomies.value = await apiClient.getTaxonomies();
+}
 
+export function useTaxonomies() {
+  onMounted(() => _fetchTaxonomies());
   return taxonomies;
 }
 

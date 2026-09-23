@@ -49,16 +49,20 @@ a:hover {
 ul,
 ol {
   padding-inline-start: var(--s2);
+  margin: 0;
 }
 
 dt {
   text-transform: uppercase;
+  color: var(--meetr-gray);
+  font-size: var(--size-s);
 }
 * + dt {
   margin-block-start: var(--flow, 1em);
 }
 dd {
   font-weight: 600;
+  color: var(--meetr-navy);
 }
 
 hr {
@@ -91,23 +95,46 @@ button,
   color: var(--meetr-black);
 }
 
+:is(button, .as-button).is-bright {
+  background: var(--meetr-white);
+  border: var(--border-thin) solid var(--meetr-teal);
+  color: var(--meetr-teal);
+  text-decoration: none;
+}
+
 :is(button, .as-button):has(> icon-layout) {
-  padding-inline-start: 2em;
-  position: relative;
-}
-:is(button, .as-button) > icon-layout svg {
-  position: absolute;
-  left: 0.3em;
+  padding-inline: var(--s0);
 }
 
-menu-layout {
+:is(button, .as-button) > icon-layout:has(svg) {
   display: flex;
-  gap: var(--s-1);
+}
+:is(button, .as-button) > icon-layout > :not(svg) {
+  text-align: center;
+  flex: 1;
+}
+:is(button, .as-button) > icon-layout > svg:first-child {
+  font-size: 1.75rem;
+  margin-inline-end: -0.75cap;
+}
+:is(button, .as-button) > icon-layout > svg:last-child {
+  font-size: 1.75rem;
+  margin-inline-start: -0.75cap;
 }
 
-@media (max-width: 640px) {
-  menu-layout {
-    flex-direction: column;
-    text-align: center;
+details {
+  border: var(--s-5) dashed var(--color-border);
+  padding: var(--s0);
+  border-radius: var(--radius-regular);
+
+  & summary {
+    cursor: pointer;
+    font-weight: 700;
+    margin: calc(var(--s0) * -1);
+    padding: var(--s0);
+  }
+
+  &:open summary {
+    margin-bottom: 0;
   }
 }

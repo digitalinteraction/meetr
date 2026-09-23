@@ -1,8 +1,69 @@
 .pageHeader {
-  & * + * {
+  & > * + * {
     margin-block-start: var(--flow, 0.5em);
   }
   & p {
     color: var(--meetr-off-black);
   }
+}
+
+menu-layout {
+  display: flex;
+  gap: var(--s-1);
+}
+
+@media (max-width: 640px) {
+  menu-layout {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+list-layout {
+  display: flex;
+  flex-direction: column;
+
+  box-shadow: var(--shadow-a);
+
+  border-radius: var(--radius-regular);
+  overflow: hidden;
+
+  & > :first-child {
+    overflow: hidden;
+    border-top-left-radius: var(--radius-regular);
+    border-top-right-radius: var(--radius-regular);
+  }
+  & > :last-child {
+    border-bottom-left-radius: var(--radius-regular);
+    border-bottom-right-radius: var(--radius-regular);
+    overflow: hidden;
+  }
+
+  & > * {
+    background: var(--meetr-white);
+    /* border: var(--border-thin) solid var(--color-border); */
+    padding: var(--s-1);
+  }
+  & > * + * {
+    /* border-top: none; */
+    /* border-top: var(--border-thin) dashed var(--meetr-off-white); */
+  }
+
+  & > :hover {
+    background-color: var(--meetr-off-white);
+  }
+}
+
+.inlineLabel {
+  background-color: var(--meetr-light-gray);
+  padding: var(--s-5) var(--s-2);
+  border-radius: 0.3em;
+  font-style: italic;
+}
+
+.brightCard {
+  background-color: var(--meetr-white);
+  box-shadow: var(--shadow-a);
+  border-radius: var(--radius-large);
+  padding: var(--s1);
 }

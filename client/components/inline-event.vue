@@ -1,26 +1,14 @@
 <script lang="ts" setup>
-import { computed } from "vue";
-import type { ApiEvent, ApiEventDetails } from "../api.ts";
-import { useI18n } from "../lib.ts";
-import SvgIcon from "./svg-icon.vue";
 import { useRouter } from "vue-router";
+import type { ApiEventDetails } from "../api.ts";
 import { eventRoute } from "../router.ts";
+import EventSubtitle from "./event-subtitle.vue";
+import SvgIcon from "./svg-icon.vue";
 
 const props = defineProps<{
   details: ApiEventDetails;
   interactive?: boolean;
 }>();
-
-const date = computed(() => {
-  if (!props.details.event.start_time) return null;
-  const date = new Date(props.details.event.start_time);
-  if (Number.isNaN(date.getTime())) return null;
-
-  const fmt = new Intl.DateTimeFormat(undefined, {
-    dateStyle: "short",
-  });
-  return fmt.format(date);
-});
 
 const router = useRouter();
 
@@ -43,15 +31,7 @@ function onClick() {
       </icon-layout>
     </p>
     <p class="inlineEvent-info">
-      <cluster-layout space="s0">
-        <span v-if="details.event.organiser">
-          {{ details.event.organiser }}
-        </span>
-        <span v-if="details.attendees.length > 0">
-          {{ details.attendees.length }} attendees
-        </span>
-        <span v-if="date"> {{ date }} </span>
-      </cluster-layout>
+      <EventSubtitle :details="details" />
     </p>
   </div>
 </template>

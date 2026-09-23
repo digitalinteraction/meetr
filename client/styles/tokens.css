@@ -56,6 +56,8 @@
   --color-border: #a8a8c0;
 
   --shadow-a: -5px 5px 15px rgba(0, 0, 0, 0.1);
+
+  --gradient-a: linear-gradient(-25deg, #89b4dd, #d6e09a);
 }
 
 /* Meetr */
@@ -71,4 +73,5 @@
   --meetr-navy: #1e3a5f;
   --meetr-ice: #c1f0e0;
   --meetr-gray: #64748a;
+  --meetr-light-gray: #c3cfdf;
 }

@@ -43,11 +43,7 @@
     "login_text": "Use your existing Meetr account and set up your event profile.",
     "login_action": "Log in",
 
-    "attend_heading": "Create event profile",
-    "attend_text": "Let other attendees know you're attending and start finding people to meet",
-    "attend_action": "Create event profile",
-
-    "share_action": "Share contact details…"
+    "info_summary": "Event information"
   },
   "create_account": {
     "title": "Sign up",
@@ -76,12 +72,9 @@
     "submit_action": "Create event profile"
   },
   "event_profile": {
-    "back": "Back to event",
+    "back": "Back to Event",
     "add_action": "Add to my list",
-    "remove_action": "Remove from my list",
-    "match_title": "Exchange contact details",
-    "match_text": "When you meet this person, use this to share you contact details together.",
-    "match_action": "Share details"
+    "remove_action": "Remove from my list"
   },
   "login": {
     "title": "Log in",
@@ -135,5 +128,10 @@
     "text": "This event is using Meetr to help you find new people to meet and network with. Meetr is a prototype tool being developed by the NortHFutures digital health hub exploring how people network and engage with events.",
     "login_action": "Sign in",
     "register_action": "Create a Meetr account"
+  },
+  "connect_callout": {
+    "share_heading": "Exchange Contact cards",
+    "share_text": "Share your Contact Card with people to exchange details after connecting",
+    "share_action": "Start connecting…"
   }
 }

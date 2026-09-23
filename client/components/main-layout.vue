@@ -38,7 +38,7 @@ const homeRoute = { name: "home" };
 
   & > main {
     flex: 1;
-    padding-inline: var(--s-1);
+    padding-inline: var(--s0);
   }
 }
 </style>

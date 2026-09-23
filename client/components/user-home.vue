@@ -50,9 +50,9 @@ async function onLogout() {
 
     <section class="flow">
       <h2>{{ text("home.actions_heading") }}</h2>
-      <cluster-layout>
+      <menu-layout>
         <button @click="onLogout">{{ text("home.logout_action") }}</button>
-      </cluster-layout>
+      </menu-layout>
     </section>
   </stack-layout>
 </template>

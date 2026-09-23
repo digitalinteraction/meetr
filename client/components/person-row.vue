@@ -21,7 +21,7 @@ const altText = computed(() => `Headshot of ${props.title}`);
       height="48"
       :alt="altText"
     />
-    <stack-layout space="0">
+    <stack-layout space="s-3">
       <span class="personRow-title">{{ title }}</span>
       <span class="personRow-subtitle">
         <template v-if="Array.isArray(subtitle)">
@@ -45,6 +45,7 @@ const altText = computed(() => `Headshot of ${props.title}`);
   display: flex;
   align-items: center;
   gap: var(--s-1);
+  color: var(--meetr-black);
 }
 .personRow .icon {
   flex-shrink: 0;
@@ -63,8 +64,9 @@ a:has(.personRow) {
   color: var(--color);
   line-height: 1.2;
 }
-.personRow stack-layout {
+.personRow > stack-layout {
   align-items: flex-start;
+  flex: 1;
 }
 a:hover .personRow-title {
   text-decoration: underline;

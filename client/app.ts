@@ -6,11 +6,13 @@ import { router } from "./router.js";
 import "./styles.css";
 
 import { appConfig } from "./config.ts";
-import { setupTracking } from "./lib.ts";
+import { _fetchTaxonomies, setupTracking } from "./lib.ts";
 
 if (appConfig.TRACKING_ID && appConfig.TRACKING_URL) {
   setupTracking(appConfig.TRACKING_URL, appConfig.TRACKING_ID);
 }
+
+_fetchTaxonomies(); // pre-fetch taxonomies
 
 defineCustomElements(allCustomElements);
 

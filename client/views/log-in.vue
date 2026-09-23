@@ -98,7 +98,7 @@ function finish() {
         </label>
 
         <menu-layout>
-          <button type="submit" class="is-long">
+          <button type="submit">
             <icon-layout>
               {{ text("submit_action") }}
             </icon-layout>
