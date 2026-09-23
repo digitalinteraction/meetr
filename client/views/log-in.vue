@@ -5,8 +5,8 @@ import { useRoute, useRouter } from "vue-router";
 import { apiClient, type ApiEventDetails } from "../api.ts";
 import SlimLayout from "../components/slim-layout.vue";
 import { appConfig } from "../config.ts";
-import { useAuth, useI18n } from "../lib.ts";
-import { eventRoute, registerRoute } from "../router.ts";
+import { useAuth, useEventDetails, useI18n } from "../lib.ts";
+import { eventRoute, homeRoute, registerRoute } from "../router.ts";
 import InlineEvent from "../components/inline-event.vue";
 import SvgIcon from "../components/svg-icon.vue";
 
@@ -46,54 +46,43 @@ async function onSubmit(e: Event) {
   }
 }
 
-const eventId = computed(() => {
+const event = computed(() => {
   return typeof route.query.event === "string" ? route.query.event : null;
 });
 
-const event = ref<ApiEventDetails | null>(null);
-watchEffect(async () => {
-  if (!eventId.value) return;
-  event.value = await apiClient.getEvent(eventId.value);
-});
+const { details } = useEventDetails(() => event.value);
 
 const registerURL = computed(() => {
-  if (!eventId.value) return null;
+  if (!event.value) return null;
   return {
-    ...registerRoute(eventId.value),
+    ...registerRoute(event.value),
     query: route.query,
   };
 });
 
 function finish() {
-  const redir =
-    getRedirect(route.query.redirect) ?? new URL("", appConfig.SELF_URL);
-  location.href = redir.href;
-}
-
-// TODO: this is a hack
-function goToEvent(event: string) {
-  router.push(eventRoute(event));
+  if (event.value) {
+    router.replace(registerRoute(event.value));
+  } else {
+    router.replace(homeRoute());
+  }
 }
 </script>
 
 <template>
   <SlimLayout>
     <stack-layout space="s2">
-      <InlineEvent
-        :details="event"
-        v-if="event"
-        @click="goToEvent(event.event.slug)"
-      />
+      <InlineEvent :details="details" v-if="details" interactive />
 
-      <section class="section">
-        <h2>{{ text("title") }}</h2>
+      <header class="pageHeader">
+        <h1>{{ text("title") }}</h1>
         <p>
           {{ text("text") }}
           <RouterLink :to="registerURL" v-if="registerURL">
             {{ text("register_action") }}
           </RouterLink>
         </p>
-      </section>
+      </header>
 
       <form @submit.prevent="onSubmit">
         <p v-if="error" class="formIssue">{{ error }}</p>
@@ -117,11 +106,13 @@ function goToEvent(event: string) {
         </menu-layout>
       </form>
 
-      <p>
-        <RouterLink :to="forgotRoute">
-          {{ text("forgot_action") }}
-        </RouterLink>
-      </p>
+      <div class="flow">
+        <p>
+          <RouterLink :to="forgotRoute">
+            {{ text("forgot_action") }}
+          </RouterLink>
+        </p>
+      </div>
     </stack-layout>
   </SlimLayout>
 </template>

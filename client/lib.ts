@@ -92,11 +92,12 @@ export function usePeriodic(interval: number, block: () => any) {
   });
 }
 
-export function useEventDetails(getSlug: () => string) {
+export function useEventDetails(getSlug: () => string | null) {
   const details = ref<ApiEventDetails | null>(null);
 
   async function fetchDetails() {
-    details.value = await apiClient.getEvent(getSlug());
+    const id = getSlug();
+    details.value = id ? await apiClient.getEvent(id) : null;
   }
 
   watchEffect(() => fetchDetails());

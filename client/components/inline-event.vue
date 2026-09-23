@@ -3,8 +3,13 @@ import { computed } from "vue";
 import type { ApiEvent, ApiEventDetails } from "../api.ts";
 import { useI18n } from "../lib.ts";
 import SvgIcon from "./svg-icon.vue";
+import { useRouter } from "vue-router";
+import { eventRoute } from "../router.ts";
 
-const props = defineProps<{ details: ApiEventDetails }>();
+const props = defineProps<{
+  details: ApiEventDetails;
+  interactive?: boolean;
+}>();
 
 const date = computed(() => {
   if (!props.details.event.start_time) return null;
@@ -16,10 +21,21 @@ const date = computed(() => {
   });
   return fmt.format(date);
 });
+
+const router = useRouter();
+
+function onClick() {
+  if (!props.interactive) return;
+  router.push(eventRoute(props.details.event.slug));
+}
 </script>
 
 <template>
-  <div class="inlineEvent">
+  <div
+    class="inlineEvent"
+    @click="onClick"
+    :role="interactive ? 'link' : undefined"
+  >
     <p class="inlineEvent-title">
       <icon-layout>
         <SvgIcon name="event" />
@@ -45,12 +61,27 @@ const date = computed(() => {
   background: var(--meetr-blue);
   color: var(--meetr-white);
   padding: var(--s0);
-  border-radius: var(--radius-large);
+  border-radius: var(--radius-regular);
   box-shadow: 3px 5px 15px rgba(0, 0, 0, 0.2);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+
+  &[role="link"] {
+    cursor: pointer;
+
+    &:hover .inlineEvent-title {
+      text-decoration: underline;
+    }
+  }
 }
 .inlineEvent-title {
-  font-size: var(--size-l);
+  font-size: var(--size-xl);
   font-family: var(--font-family-heading);
-  font-weight: 500;
+  font-weight: 600;
+}
+.inlineEvent-info {
+  opacity: 0.8;
 }
 </style>

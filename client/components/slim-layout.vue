@@ -32,8 +32,13 @@ const text = useI18n();
   flex-direction: column;
   gap: var(--s1);
 
+  --gutters: var(--s0);
+
+  > * {
+    padding-inline: var(--gutters);
+  }
+
   & > header {
-    padding-inline: var(--s-1);
     margin-block-start: var(--s2);
     margin-block-end: var(--s0);
     text-align: center;
@@ -49,7 +54,6 @@ const text = useI18n();
 
   & > main {
     flex: 1;
-    padding-inline: var(--s-1);
   }
 
   & > footer {

@@ -22,7 +22,7 @@ const loginURL = computed(() => {
 <template>
   <SlimLayout>
     <stack-layout space="s3">
-      <header class="flow">
+      <header class="pageHeader">
         <h1>{{ text("event_landing.title") }}</h1>
         <p>{{ text("event_landing.text") }}</p>
       </header>

@@ -58,17 +58,18 @@ const eventDate = computed(() => {
     background-color: var(--meetr-blue);
     color: var(--meetr-white);
     font-size: var(--size-xl);
-    line-height: var(--line-height-heading);
 
     font-family: var(--font-family-heading);
     font-weight: 600;
   }
   & dt {
     color: var(--meetr-gray);
+    font-size: var(--size-s);
   }
   & > footer {
     font-size: var(--size-s);
     color: var(--meetr-gray);
+    text-align: center;
   }
 
   & dd {

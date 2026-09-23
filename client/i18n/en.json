@@ -50,10 +50,10 @@
     "share_action": "Share contact details…"
   },
   "create_account": {
-    "title": "Create an account",
-    "text": "Sign up for a Meetr account",
+    "title": "Sign up",
+    "text": "Create a Meetr Account to connect at this event",
     "name_label": "Full name",
-    "email_label": "Work email address",
+    "email_label": "Email address",
     "password_label": "Password",
     "avatar_label": "Profile picture",
     "avatar_hint": "So people can recognise you at the event",
@@ -61,7 +61,7 @@
     "role_label": "Job title",
     "bio_label": "Short biography",
     "reset_action": "Reset",
-    "login_action": "Log in",
+    "login_action": "Already have an account?",
 
     "consent_text": "Meetr is a prototype networking tool, by using it you agree to help evaluate this technology. This may also include being asked to provide comments and feedback, which may be anonymously used in our research. Newcastle University is the data controller for this study and any data collected may be shared with researchers within the NortHFutures project (ethics approval ref: 57435/2023). Participation is entirely optional and any account created can be deleted at any time. For any enquiries, please contact northfutures@newcastle.ac.uk.",
     "consent_action": "I agree and consent",

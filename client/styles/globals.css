@@ -39,7 +39,8 @@ strong {
 a {
   font-weight: var(--font-weight-strong); /** TODO: custom token? */
   color: var(--color-anchor);
-  text-decoration: underline;
+  text-decoration: underline dashed;
+  font-weight: bold;
 }
 a:hover {
   text-decoration: none;
@@ -78,7 +79,7 @@ button,
   color: var(--meetr-white);
   padding: var(--s-1) var(--s2);
   line-height: 1.4;
-  border-radius: var(--radius-regular);
+  border-radius: var(--radius-small);
   cursor: pointer;
   text-decoration: none;
   font-weight: 600;

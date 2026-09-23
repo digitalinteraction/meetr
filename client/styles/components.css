@@ -1,0 +1,8 @@
+.pageHeader {
+  & * + * {
+    margin-block-start: var(--flow, 0.5em);
+  }
+  & p {
+    color: var(--meetr-off-black);
+  }
+}

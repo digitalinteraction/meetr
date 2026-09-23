@@ -5,12 +5,19 @@ import { useI18n } from "../lib.ts";
 import LoadingSpinner from "./loading-spinner.vue";
 import ApiContent from "./api-content.vue";
 import { useRoute } from "vue-router";
+import { loginRoute } from "../router.ts";
 
 const text = useI18n();
 
 const emit = defineEmits<{
   (e: "user", user: ApiUser): void;
 }>();
+
+const props = defineProps<{ eventSlug: string | null }>();
+
+const loginURL = computed(() => {
+  return loginRoute(props.eventSlug);
+});
 
 const errorCode = ref<string>();
 const formState = ref<"input" | "working">("input");
@@ -52,15 +59,6 @@ async function onSubmit(e: Event) {
   formState.value = "input";
 }
 
-const route = useRoute();
-
-const loginRoute = computed(() => ({
-  name: "login",
-  query: {
-    redirect: route.fullPath,
-  },
-}));
-
 const avatar = ref<string>();
 function onPicture(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -72,16 +70,21 @@ function onPicture(event: Event) {
 </script>
 
 <template>
-  <stack-layout>
+  <stack-layout space="s2">
     <section class="flow">
-      <header>
+      <header class="pageHeader">
         <h1>{{ text("create_account.title") }}</h1>
-        <p>{{ text("create_account.text") }}</p>
+        <p>
+          {{ text("create_account.text") }}
+          <RouterLink v-if="loginURL" :to="loginURL">
+            {{ text("create_account.login_action") }}
+          </RouterLink>
+        </p>
       </header>
 
       <p class="formIssue" v-if="errorText">
         {{ errorText }}
-        <RouterLink v-if="errorCode === 'already_exists'" :to="loginRoute">
+        <RouterLink v-if="errorCode === 'already_exists'" :to="loginURL">
           {{ text("create_account.login_action") }}
         </RouterLink>
       </p>

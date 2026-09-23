@@ -10,8 +10,13 @@
   & :is(input, textarea, select) {
     border: var(--border-thin) solid var(--color-border);
     padding: var(--s-1);
-    border-radius: var(--radius-regular);
+    border-radius: var(--radius-small);
     font-family: var(--font-family-system);
+    background-color: var(--meetr-white);
+
+    &:focus {
+      border-color: var(--meetr-teal);
+    }
   }
 }
 
