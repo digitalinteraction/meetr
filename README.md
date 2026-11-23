@@ -176,6 +176,7 @@ window.CONFIG = {
 - Contribute [gruber-hacks](./server/lib/gruber-hack.ts) back to Gruber,
   notably the new `Table` & `Postgres` abstractions
 - Accessibilty audit of the redesign to ensure WCAG compliance
+- Complete a security audit of the code-base
 
 **future ideas**
 
