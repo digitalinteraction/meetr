@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "matchr",
+  "name": "@openlab/meetr",
   "version": "0.2.10",
   "type": "module",
   "scripts": {

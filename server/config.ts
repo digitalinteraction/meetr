@@ -35,7 +35,7 @@ const AppConfig = config.object({
   }),
   client: config.object({
     url: config.url({
-      variable: "SELF_URL",
+      variable: "CLIENT_URL",
       fallback: "http://localhost:8080",
     }),
     dashboardToken: config.string({
