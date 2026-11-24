@@ -1,6 +1,6 @@
 # Architecture
 
-Meetr is made up of a frontend web app and a backend server.
+Meetr is made up of a frontend web app and a backend server which stores data in Postgres and sends emails via SendGrid.
 
 ## Backend server
 
