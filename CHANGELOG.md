@@ -2,6 +2,10 @@
 
 Notable changes to the project are documented here.
 
+## next
+
+- fix security loophole in password reset
+
 ## 0.2.10
 
 - improved the network vis stability

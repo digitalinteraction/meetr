@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import crypto from "node:crypto";
 import stream from "node:stream";
 import webStream from "node:stream/web";
 
@@ -551,9 +552,12 @@ const ForgotBody = Structure.object({
   emailAddress: Structure.string(),
 });
 
-// TODO: this probably isn't best-practise
-function getUserResetToken(user: UserRecord) {
-  return bcrypt.hash(user.email, SALT_ROUNDS);
+interface ResetCeremony {
+  userId: number;
+}
+
+function sha256(input: string) {
+  return crypto.createHash("sha256").update(input).digest("hex");
 }
 
 const forgotRoute = defineRoute({
@@ -562,17 +566,25 @@ const forgotRoute = defineRoute({
   dependencies: {
     sql: useDatabase,
     email: useEmail,
+    store: useStore,
+    random: useRandom,
   },
-  async handler({ request, sql, email }) {
+  async handler({ request, sql, email, store, random }) {
     const body = assertRequestBody(ForgotBody, await getRequestBody(request));
     const emailAddress = sanitiseEmailAddress(body.emailAddress);
 
     const user = await getUserByEmail(sql, emailAddress);
 
     if (user) {
-      const hash = await getUserResetToken(user);
+      const token = random.uuid();
+      await store.set<ResetCeremony>(
+        `/password-reset/${sha256(token)}`,
+        { userId: user.id },
+        { maxAge: 15 * 60 * 1_000 },
+      );
+
       const link = new URL("forgot", appConfig.client.url);
-      link.hash = "token=" + btoa(hash);
+      link.hash = "token=" + token;
 
       await email.send({
         emailAddress: emailAddress,
@@ -601,16 +613,24 @@ const resetRoute = defineRoute({
   pathname: "/users/reset",
   dependencies: {
     sql: useDatabase,
+    store: useStore,
   },
-  async handler({ request, sql }) {
+  async handler({ request, sql, store }) {
     const body = assertRequestBody(ResetBody, await getRequestBody(request));
     const emailAddress = sanitiseEmailAddress(body.emailAddress);
 
     const user = await getUserByEmail(sql, emailAddress);
     if (!user) throw HTTPError.unauthorized();
 
-    const valid = await bcrypt.compare(user.email, body.token);
-    if (!valid) throw HTTPError.unauthorized();
+    const key = `/password-reset/${sha256(body.token)}`;
+
+    // TODO: could drop emailAddress from ResetBody
+    const ceremony = await store.get<ResetCeremony>(key);
+    if (!ceremony || ceremony.userId !== user.id) {
+      throw HTTPError.unauthorized();
+    }
+
+    await store.delete(key);
 
     const newPassword = await bcrypt.hash(body.password, SALT_ROUNDS);
 

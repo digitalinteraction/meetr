@@ -16,8 +16,7 @@ const isWorking = computed(() => formState.value === "working");
 const loginRoute = { name: "login" };
 
 const token = computed(() => {
-  const token = parseHashParams(route)?.get("token") ?? null;
-  return token ? atob(token) : null;
+  return parseHashParams(route)?.get("token") ?? null;
 });
 
 async function onSubmitRequest(e: Event) {
