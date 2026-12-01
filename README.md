@@ -166,6 +166,29 @@ window.CONFIG = {
 };
 ```
 
+## Deployments
+
+We've used Meetr at events across the North of England and iteratively improved
+the experience each time based on real-life experience from people using the app.
+
+- March 2025 — **Venture Fest** @ Newcastle Civic Centre, Newcastle upon Tyne
+- May 2025 — **NortHFutures All-Hands** @ The Core, Newcastle upon Tyne
+- June 2025 — **TechNext** @ Northumbria University, Newcastle upon Tyne
+- October 2025 — **NortHFutures All-Hands** @ The Urban Sciences Building, Newcastle upon Tyne
+- April 2026 — **NHSA "Commercialising Cell and Gene Therapies"** @ The Frederick Douglass Centre, Newcastle upon Tyne
+- June 2026 — **NortHFutures Public Showcase** @ The Urban Sciences Building, Newcastle upon Tyne
+- July 2026 — **Future Proofing Northern Prevention Research** @ City Labs 1.0, Manchester
+- September 2026 — **Digital influences, Wellbeing and the digital lives of young people** @ The Calman Learning Centre, Durham
+- November 2026 — **Women’s Health in the North of England** @ Millennium Gallery, Sheffield
+
+With some rough stats of:
+
+- 342 accounts created
+- 378 per-event profiles created
+- 354 connections made (two people exchanging their details)
+
+> as of December 2026
+
 ## Roadmap
 
 **near term**
