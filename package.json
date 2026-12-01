@@ -21,7 +21,7 @@
     "morgan": "^1.10.0",
     "postgres": "^3.4.5",
     "redis": "^5.11.0",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "urlpattern-polyfill": "^10.0.0",
     "vcards-js": "^2.10.0",
     "yargs": "^18.0.0"
