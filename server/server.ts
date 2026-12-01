@@ -378,7 +378,7 @@ function randomMatchToken(length: number) {
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   let output = "";
   for (let i = 0; i < length; i++) {
-    output += characters[Math.floor(Math.random() * length)];
+    output += characters[Math.floor(Math.random() * characters.length)];
   }
   return output;
 }
