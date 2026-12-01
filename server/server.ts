@@ -459,9 +459,12 @@ const registerRoute = defineRoute({
       return record;
     });
 
-    const token = await tokens.sign("user", { userId: record.id });
+    const token = await tokens.sign("user", {
+      userId: record.id,
+      maxAge: appConfig.auth.sessionAge,
+    });
     const headers = new Headers();
-    headers.set("Set-Cookie", cookie(token));
+    headers.set("Set-Cookie", cookie(token, appConfig.auth.sessionAge));
 
     return Response.json(record, { headers });
   },
@@ -496,8 +499,8 @@ const updateProfileRoute = defineRoute({
   },
 });
 
-function cookie(token: string) {
-  return `${appConfig.auth.cookieName}=${token}; Max-Age=${30 * 24 * 60 * 60 * 1_000}; Path=/; HttpOnly`;
+function cookie(token: string, maxAge: number) {
+  return `${appConfig.auth.cookieName}=${token}; Max-Age=${maxAge / 1_000}; Path=/; HttpOnly`;
 }
 
 function expiredCookie() {
@@ -540,9 +543,12 @@ const loginRoute = defineRoute({
     const user = await checkUser(sql, body.emailAddress, body.password);
     if (!user) throw HTTPError.unauthorized();
 
-    const token = await tokens.sign("user", { userId: user.id });
+    const token = await tokens.sign("user", {
+      userId: user.id,
+      maxAge: appConfig.auth.sessionAge,
+    });
     const headers = new Headers();
-    headers.set("Set-Cookie", cookie(token));
+    headers.set("Set-Cookie", cookie(token, appConfig.auth.sessionAge));
 
     return new Response("ok", { headers });
   },

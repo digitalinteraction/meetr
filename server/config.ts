@@ -82,6 +82,10 @@ const AppConfig = config.object({
       variable: "AUTH_COOKIE",
       fallback: "meetr_session",
     }),
+    sessionAge: config.number({
+      variable: "AUTH_SESSION_MAX_AGE",
+      fallback: 31 * 24 * 60 * 60 * 1_000,
+    }),
   }),
   content: config.object({
     directory: config.url({
